@@ -1,0 +1,36 @@
+{
+    "name": "Кодовые слова",
+    "short_name": "Кодовые слова",
+    "start_url": ".",
+    "display": "fullscreen",
+    "background_color": "#171021",
+    "theme_color": "#171021",
+    "description": "Командная игра в слова для компании: капитаны дают подсказки, команды угадывают слова на поле.",
+    "orientation": "landscape",
+    "lang": "ru",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
