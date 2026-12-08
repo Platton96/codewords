@@ -22,12 +22,12 @@
   <link rel="manifest" href="manifest.json">
   <script>
     window.yaContextCb = window.yaContextCb || [];
-    window.showYandexFullscreenAd = function (blockId, onShown, onFailed, onClosed) {
+    window.showYandexFullscreenAd = function (blockId, isTouch, onShown, onFailed, onClosed) {
       window.yaContextCb.push(function () {
         Ya.Context.AdvManager.render({
           blockId: blockId,
           type: 'fullscreen',
-          platform: window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'desktop',
+          platform: isTouch ? 'touch' : 'desktop',
           onRender: function () { onShown(); },
           onError: function (error) { onFailed(String((error && (error.type || error.code)) || 'error')); },
           onClose: function () { onClosed(); }
