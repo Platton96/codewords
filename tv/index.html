@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base href="/codewords/tv/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Кодовые слова — командная игра в слова для компании на одном экране. Капитаны видят ключ на телефоне по QR-коду.">
+  <meta name="theme-color" content="#171021">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Кодовые слова">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+
+  <title>Кодовые слова</title>
+  <link rel="manifest" href="manifest.json">
+  <script>
+    window.yaContextCb = window.yaContextCb || [];
+    window.showYandexFullscreenAd = function (blockId, isTouch, onShown, onFailed, onClosed) {
+      window.yaContextCb.push(function () {
+        Ya.Context.AdvManager.render({
+          blockId: blockId,
+          type: 'fullscreen',
+          platform: isTouch ? 'touch' : 'desktop',
+          onRender: function () { onShown(); },
+          onError: function (error) { onFailed(String((error && (error.type || error.code)) || 'error')); },
+          onClose: function () { onClosed(); }
+        });
+      });
+    };
+  </script>
+  <script src="https://yandex.ru/ads/system/context.js" async></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #171021; }
+  </style>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
