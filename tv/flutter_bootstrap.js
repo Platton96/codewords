@@ -239,7 +239,7 @@ if (!window._flutter) {
 _flutter.buildConfig = { "engineRevision": "69c8c61792f04cc809dfef0c910414fb9afc06cd", "builds": [{ "compileTarget": "dart2js", "renderer": "canvaskit", "mainJsPath": "main.dart.js" }, {}], "useLocalCanvasKit": true };
 _flutter.loader.load({
   serviceWorkerSettings: {
-    serviceWorkerVersion: "296123349"
+    serviceWorkerVersion: "2442276497"
     /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
   }
 });
