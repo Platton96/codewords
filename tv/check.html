@@ -69,14 +69,6 @@
   <title>Кодовые слова</title>
   <link rel="manifest" href="manifest.json">
   <script>
-    (function () {
-      var path = location.pathname;
-      var isTvBuild = /\/tv\/?$/.test(path);
-      var isTvBrowser = /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|GoogleTV|Android TV|AFT[A-Z]|CrKey|Chromecast|VIDAA|Opera TV|; TV[;)]/i.test(navigator.userAgent);
-      if (!isTvBuild && isTvBrowser && location.search.indexOf('notv') < 0) {
-        location.replace(path.replace(/\/?$/, '/') + 'tv/' + location.search + location.hash);
-      }
-    })();
     window.yaContextCb = window.yaContextCb || [];
     window.showYandexFullscreenAd = function (blockId, isTouch, onShown, onFailed, onClosed) {
       window.yaContextCb.push(function () {
