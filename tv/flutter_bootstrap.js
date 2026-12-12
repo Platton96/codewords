@@ -236,10 +236,18 @@ addEventListener("message", eventListener);
 if (!window._flutter) {
   window._flutter = {};
 }
-_flutter.buildConfig = { "engineRevision": "69c8c61792f04cc809dfef0c910414fb9afc06cd", "builds": [{ "compileTarget": "dart2js", "renderer": "canvaskit", "mainJsPath": "main.dart.js" }, {}], "useLocalCanvasKit": true };
-_flutter.loader.load({
-  serviceWorkerSettings: {
-    serviceWorkerVersion: "1118586845"
-    /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
+_flutter.buildConfig = { "engineRevision": "69c8c61792f04cc809dfef0c910414fb9afc06cd", "builds": [{ "compileTarget": "dart2wasm", "renderer": "skwasm", "mainWasmPath": "main.dart.wasm", "jsSupportRuntimePath": "main.dart.mjs" }, { "compileTarget": "dart2js", "renderer": "canvaskit", "mainJsPath": "main.dart.js" }], "useLocalCanvasKit": true };
+(function() {
+  var search = location.search;
+  var config = { renderer: /[?&]skwasm\b/.test(search) ? "skwasm" : "canvaskit" };
+  if (/[?&]cpu\b/.test(search)) {
+    config.canvasKitForceCpuOnly = true;
   }
-});
+  _flutter.loader.load({
+    config,
+    serviceWorkerSettings: {
+      serviceWorkerVersion: "1586821467"
+      /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
+    }
+  });
+})();
