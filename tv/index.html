@@ -29,6 +29,14 @@
         location.replace(path.replace(/\/?$/, '/') + 'tv/' + location.search + location.hash);
       }
     })();
+    (function () {
+      var match = /[?&]res=(\d+)/.exec(location.search);
+      var scale = match ? Number(match[1]) / 100 : 1;
+      if (scale > 0 && scale < 1) {
+        var ratio = (window.devicePixelRatio || 1) * scale;
+        Object.defineProperty(window, 'devicePixelRatio', { get: function () { return ratio; } });
+      }
+    })();
     window.yaContextCb = window.yaContextCb || [];
     window.showYandexFullscreenAd = function (blockId, isTouch, onShown, onFailed, onClosed) {
       window.yaContextCb.push(function () {
