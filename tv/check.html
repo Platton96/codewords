@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base href="/codewords/tv/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Кодовые слова — командная игра в слова для компании на одном экране. Капитаны видят ключ на телефоне по QR-коду.">
+  <meta name="theme-color" content="#171021">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Кодовые слова">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+
+  <script>
+    (function () {
+      var lines = [];
+      var box;
+      function show() {
+        if (!box && document.body) {
+          box = document.createElement('pre');
+          box.style.cssText = 'position:fixed;left:0;top:0;right:0;z-index:2147483647;margin:0;padding:16px;background:#000;color:#0f0;font:22px/1.35 monospace;white-space:pre-wrap;word-wrap:break-word;max-height:100%;overflow:auto;opacity:.9';
+          document.body.appendChild(box);
+        }
+        if (box) box.textContent = lines.join('\n');
+      }
+      function log(text) { lines.push(text); show(); }
+      window.__diagLog = log;
+      function has(code) { try { new Function(code); return 'yes'; } catch (e) { return 'NO'; } }
+      var gl = 'NO', gl2 = 'NO';
+      try { var c = document.createElement('canvas'); if (c.getContext('webgl') || c.getContext('experimental-webgl')) gl = 'yes'; if (c.getContext('webgl2')) gl2 = 'yes'; } catch (e) { gl = 'error ' + e; }
+      log('UA: ' + navigator.userAgent);
+      log('screen ' + screen.width + 'x' + screen.height + ' window ' + window.innerWidth + 'x' + window.innerHeight + ' dpr ' + window.devicePixelRatio);
+      log('WebAssembly: ' + (typeof WebAssembly === 'object' ? 'yes' : 'NO') +
+          ' | WebGL: ' + gl + ' | WebGL2: ' + gl2 +
+          ' | Promise: ' + (typeof Promise === 'function' ? 'yes' : 'NO') +
+          ' | fetch: ' + (typeof fetch === 'function' ? 'yes' : 'NO'));
+      log('arrow fn: ' + has('var f = () => 1;') + ' | class: ' + has('class A {}') +
+          ' | async: ' + has('async function f() { await 1; }') +
+          ' | spread obj: ' + has('var a = {...{}};') + ' | ?. : ' + has('var a = {}; a?.b;') +
+          ' | BigInt: ' + (typeof BigInt === 'function' ? 'yes' : 'NO'));
+      window.onerror = function (message, source, line, column) {
+        log('ERROR: ' + message + ' @ ' + String(source).replace(/^.*\//, '') + ':' + line + ':' + column);
+      };
+      window.addEventListener && window.addEventListener('unhandledrejection', function (event) {
+        var r = event.reason; log('REJECTION: ' + (r && (r.stack || r.message) || r));
+      });
+      if (window.console) {
+        var original = console.error;
+        console.error = function () { var parts = []; for (var i = 0; i < arguments.length; i++) parts.push(String(arguments[i])); log('console.error: ' + parts.join(' ')); if (original) try { original.apply(console, arguments); } catch (e) {} };
+      }
+      var start = Date.now();
+      var timer = setInterval(function () {
+        var seconds = Math.round((Date.now() - start) / 1000);
+        var view = document.querySelector && document.querySelector('flutter-view');
+        if (view) { log('OK: flutter-view after ' + seconds + ' s'); clearInterval(timer); }
+        else if (seconds % 5 === 0) { log('waiting ' + seconds + ' s, flutter=' + (typeof _flutter) + ' scripts=' + document.scripts.length); }
+        if (seconds > 60) clearInterval(timer);
+      }, 1000);
+      document.addEventListener('DOMContentLoaded', show);
+    })();
+  </script>
+  <title>Кодовые слова</title>
+  <link rel="manifest" href="manifest.json">
+  <script>
+    (function () {
+      var path = location.pathname;
+      var isTvBuild = /\/tv\/?$/.test(path);
+      var isTvBrowser = /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|GoogleTV|Android TV|AFT[A-Z]|CrKey|Chromecast|VIDAA|Opera TV|; TV[;)]/i.test(navigator.userAgent);
+      if (!isTvBuild && isTvBrowser && location.search.indexOf('notv') < 0) {
+        location.replace(path.replace(/\/?$/, '/') + 'tv/' + location.search + location.hash);
+      }
+    })();
+    window.yaContextCb = window.yaContextCb || [];
+    window.showYandexFullscreenAd = function (blockId, isTouch, onShown, onFailed, onClosed) {
+      window.yaContextCb.push(function () {
+        Ya.Context.AdvManager.render({
+          blockId: blockId,
+          type: 'fullscreen',
+          platform: isTouch ? 'touch' : 'desktop',
+          onRender: function () { onShown(); },
+          onError: function (error) { onFailed(String((error && (error.type || error.code)) || 'error')); },
+          onClose: function () { onClosed(); }
+        });
+      });
+    };
+  </script>
+    <style>
+    html, body { margin: 0; height: 100%; background: #171021; }
+  </style>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async onload="__diagLog('flutter_bootstrap.js loaded')" onerror="__diagLog('flutter_bootstrap.js FAILED to load')"></script>
+</body>
+</html>
