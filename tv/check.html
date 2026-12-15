@@ -19,61 +19,55 @@
   <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 
   <script>
-    (function () {
-      var start = Date.now();
-      var lines = [];
-      var box;
-      function show() {
-        if (!box && document.body) {
-          box = document.createElement('pre');
-          box.style.cssText = 'position:fixed;left:0;top:0;right:0;z-index:2147483647;margin:0;padding:16px;background:#000;color:#0f0;font:22px/1.35 monospace;white-space:pre-wrap;word-wrap:break-word;max-height:100%;overflow:auto;opacity:.9';
-          document.body.appendChild(box);
-        }
-        if (box) box.textContent = lines.join('\n');
-      }
-      function log(text) { lines.push(text); show(); }
-      window.__diagLog = log;
-      function has(code) { try { new Function(code); return 'yes'; } catch (e) { return 'NO'; } }
-      var gl = 'NO', gl2 = 'NO';
-      try { var c = document.createElement('canvas'); if (c.getContext('webgl') || c.getContext('experimental-webgl')) gl = 'yes'; if (c.getContext('webgl2')) gl2 = 'yes'; } catch (e) { gl = 'error ' + e; }
-      log('UA: ' + navigator.userAgent);
-      log('screen ' + screen.width + 'x' + screen.height + ' window ' + window.innerWidth + 'x' + window.innerHeight + ' dpr ' + window.devicePixelRatio);
-      log('WebAssembly: ' + (typeof WebAssembly === 'object' ? 'yes' : 'NO') +
-          ' | WebGL: ' + gl + ' | WebGL2: ' + gl2 +
-          ' | Promise: ' + (typeof Promise === 'function' ? 'yes' : 'NO') +
-          ' | fetch: ' + (typeof fetch === 'function' ? 'yes' : 'NO'));
-      log('arrow fn: ' + has('var f = () => 1;') + ' | class: ' + has('class A {}') +
-          ' | async: ' + has('async function f() { await 1; }') +
-          ' | spread obj: ' + has('var a = {...{}};') + ' | ?. : ' + has('var a = {}; a?.b;') +
-          ' | BigInt: ' + (typeof BigInt === 'function' ? 'yes' : 'NO'));
-      window.onerror = function (message, source, line, column) {
-        log('ERROR: ' + message + ' @ ' + String(source).replace(/^.*\//, '') + ':' + line + ':' + column);
-      };
-      window.addEventListener && window.addEventListener('unhandledrejection', function (event) {
-        var r = event.reason; log('REJECTION: ' + (r && (r.stack || r.message) || r));
+(function () {
+  if (false) return;
+  var start = Date.now();
+  var lines = [];
+  var box = null;
+  var hidden = false;
+  function time() { return ((Date.now() - start) / 1000).toFixed(1) + 's '; }
+  function show() {
+    if (!box && document.body) {
+      box = document.createElement('pre');
+      box.style.cssText = 'position:fixed;left:0;top:0;right:0;z-index:2147483647;margin:0;padding:12px;background:rgba(0,0,0,.85);color:#0f0;font:15px/1.25 monospace;white-space:pre-wrap;word-wrap:break-word;max-height:100%;overflow:hidden;pointer-events:none';
+      document.body.appendChild(box);
+    }
+    if (box) { box.style.display = hidden ? 'none' : ''; box.textContent = (lines.length > 44 ? lines.slice(0, 6).concat(['...'], lines.slice(-37)) : lines).join('\n'); }
+  }
+  function log(text) { lines.push(time() + text); show(); }
+  window.__diagLog = log;
+  function has(code) { try { new Function(code); return 'yes'; } catch (e) { return 'NO'; } }
+  var gl = 'NO';
+  try { var c = document.createElement('canvas'); var ctx = c.getContext('webgl') || c.getContext('experimental-webgl'); if (ctx) { gl = 'yes'; var info = ctx.getExtension('WEBGL_debug_renderer_info'); if (info) gl += ' ' + ctx.getParameter(info.UNMASKED_RENDERER_WEBGL); gl += ' maxTex ' + ctx.getParameter(ctx.MAX_TEXTURE_SIZE); } } catch (e) { gl = 'error ' + e; }
+  log('BUILD 2026-12-15 log-2 13:34');
+  log('UA: ' + navigator.userAgent);
+  log('screen ' + screen.width + 'x' + screen.height + ' window ' + innerWidth + 'x' + innerHeight + ' dpr ' + devicePixelRatio + ' mem ' + (navigator.deviceMemory || '?') + ' cpu ' + (navigator.hardwareConcurrency || '?'));
+  log('wasm ' + (typeof WebAssembly === 'object' ? 'yes' : 'NO') + ' | webgl ' + gl + ' | ?. ' + has('var a={};a?.b') + ' | ?? ' + has('var a=null??1') + ' | fonts api ' + (document.fonts ? 'yes' : 'NO'));
+  window.onerror = function (message, source, line, column, error) { log('ERROR: ' + message + ' @ ' + String(source).replace(/^.*\//, '') + ':' + line + ':' + column + (error && error.stack ? '\n' + String(error.stack).slice(0, 400) : '')); };
+  window.addEventListener('unhandledrejection', function (event) { var r = event.reason; log('REJECTION: ' + String(r && (r.stack || r.message) || r).slice(0, 400)); });
+  ['log', 'debug', 'info', 'warn', 'error'].forEach(function (level) {
+    var original = console[level];
+    console[level] = function () { var parts = []; for (var i = 0; i < arguments.length; i++) parts.push(String(arguments[i])); log(level + ': ' + parts.join(' ').slice(0, 500)); if (original) try { original.apply(console, arguments); } catch (e) {} };
+  });
+  window.addEventListener('flutter-first-frame', function () { log('OK: flutter-first-frame'); });
+  document.addEventListener('keydown', function (event) { if (event.keyCode === 48 || event.keyCode === 96) { hidden = !hidden; show(); } });
+  var seen = {};
+  var timer = setInterval(function () {
+    if (window.performance && performance.getEntriesByType) {
+      performance.getEntriesByType('resource').forEach(function (entry) {
+        if (seen[entry.name]) return;
+        seen[entry.name] = 1;
+        if (/yastatic|yandex|mc\.yandex|googletagmanager|fonts\.gstatic/.test(entry.name)) return;
+        log('loaded ' + entry.name.replace(location.origin, '').slice(0, 90) + ' ' + Math.round(entry.duration) + 'ms ' + (entry.transferSize ? Math.round(entry.transferSize / 1024) + 'KB' : ''));
       });
-      if (window.console) {
-        var original = console.error;
-        console.error = function () { var parts = []; for (var i = 0; i < arguments.length; i++) parts.push(String(arguments[i])); log('console.error: ' + parts.join(' ')); if (original) try { original.apply(console, arguments); } catch (e) {} };
-      }
-      var timer = setInterval(function () {
-        var seconds = Math.round((Date.now() - start) / 1000);
-        var view = document.querySelector && document.querySelector('flutter-view');
-        if (view) { log('OK: flutter-view after ' + seconds + ' s'); clearInterval(timer); }
-        else if (seconds % 5 === 0) { log('waiting ' + seconds + ' s, flutter=' + (typeof _flutter) + ' scripts=' + document.scripts.length); }
-        if (seconds > 60) clearInterval(timer);
-      }, 1000);
-
-      log('chrome: ' + ((navigator.userAgent.match(/Chrom(?:e|ium)\/([\d.]+)/) || [])[1] || 'unknown'));
-      ['log', 'debug', 'warn', 'info'].forEach(function (level) {
-        var original = console[level];
-        console[level] = function () { var parts = []; for (var i = 0; i < arguments.length; i++) parts.push(String(arguments[i])); log(level + ': ' + parts.join(' ').slice(0, 300)); if (original) try { original.apply(console, arguments); } catch (e) {} };
-      });
-      window.addEventListener('flutter-first-frame', function () { log('OK: first frame after ' + Math.round((Date.now() - start) / 1000) + ' s'); });
-      document.addEventListener('keydown', function (event) { if (event.keyCode === 48 || event.key === '0') { box.style.display = box.style.display === 'none' ? '' : 'none'; } });
-      document.addEventListener('DOMContentLoaded', show);
-    })();
-  </script>
+    }
+    var view = document.querySelector('flutter-view');
+    if (view && !seen.view) { seen.view = 1; log('flutter-view ' + view.clientWidth + 'x' + view.clientHeight + ' canvases ' + document.getElementsByTagName('canvas').length); }
+    if (Date.now() - start > 120000) clearInterval(timer);
+  }, 1000);
+  document.addEventListener('DOMContentLoaded', show);
+})();
+</script>
   <title>Кодовые слова</title>
   <link rel="manifest" href="manifest.json">
   <script>
@@ -142,6 +136,6 @@
   </style>
 </head>
 <body>
-  <script src="flutter_bootstrap.js" async onload="__diagLog('flutter_bootstrap.js loaded')" onerror="__diagLog('flutter_bootstrap.js FAILED to load')"></script>
+  <script src="flutter_bootstrap.js" async onload="window.__diagLog&&__diagLog('flutter_bootstrap.js loaded')" onerror="window.__diagLog&&__diagLog('flutter_bootstrap.js FAILED')"></script>
 </body>
 </html>
