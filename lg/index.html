@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base href="/codewords/lg/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Кодовые слова — командная игра в слова для компании на одном экране. Капитаны видят ключ на телефоне по QR-коду.">
+  <meta name="theme-color" content="#171021">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Кодовые слова">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+
+<script>
+(function () {
+  if (false) return;
+  var start = Date.now();
+  var lines = [];
+  var box = null;
+  var hidden = false;
+  function time() { return ((Date.now() - start) / 1000).toFixed(1) + 's '; }
+  function show() {
+    if (!box && document.body) {
+      box = document.createElement('pre');
+      box.style.cssText = 'position:fixed;left:0;top:0;right:0;z-index:2147483647;margin:0;padding:12px;background:rgba(0,0,0,.85);color:#0f0;font:15px/1.25 monospace;white-space:pre-wrap;word-wrap:break-word;max-height:100%;overflow:hidden;pointer-events:none';
+      document.body.appendChild(box);
+    }
+    if (box) { box.style.display = hidden ? 'none' : ''; box.textContent = (lines.length > 44 ? lines.slice(0, 22).concat(['...'], lines.slice(-21)) : lines).join('\n'); }
+  }
+  function log(text) { lines.push(time() + text); show(); }
+  window.__diagLog = log;
+  function has(code) { try { new Function(code); return 'yes'; } catch (e) { return 'NO'; } }
+  var gl = 'NO';
+  try { var c = document.createElement('canvas'); var ctx = c.getContext('webgl') || c.getContext('experimental-webgl'); if (ctx) { gl = 'yes'; var info = ctx.getExtension('WEBGL_debug_renderer_info'); if (info) gl += ' ' + ctx.getParameter(info.UNMASKED_RENDERER_WEBGL); gl += ' maxTex ' + ctx.getParameter(ctx.MAX_TEXTURE_SIZE); } } catch (e) { gl = 'error ' + e; }
+  log('BUILD 2026-12-16 lg polyfill');
+  log('UA: ' + navigator.userAgent);
+  log('screen ' + screen.width + 'x' + screen.height + ' window ' + innerWidth + 'x' + innerHeight + ' dpr ' + devicePixelRatio + ' mem ' + (navigator.deviceMemory || '?') + ' cpu ' + (navigator.hardwareConcurrency || '?'));
+  log('wasm ' + (typeof WebAssembly === 'object' ? 'yes' : 'NO') + ' | webgl ' + gl + ' | ?. ' + has('var a={};a?.b') + ' | ?? ' + has('var a=null??1') + ' | fonts api ' + (document.fonts ? 'yes' : 'NO'));
+  window.onerror = function (message, source, line, column, error) { log('ERROR: ' + message + ' @ ' + String(source).replace(/^.*\//, '') + ':' + line + ':' + column + (error && error.stack ? '\n' + String(error.stack).slice(0, 400) : '')); };
+  window.addEventListener('unhandledrejection', function (event) { var r = event.reason; log('REJECTION: ' + String(r && (r.stack || r.message) || r).slice(0, 400)); });
+  ['log', 'debug', 'info', 'warn', 'error'].forEach(function (level) {
+    var original = console[level];
+    console[level] = function () { var parts = []; for (var i = 0; i < arguments.length; i++) parts.push(String(arguments[i])); log(level + ': ' + parts.join(' ').slice(0, 500)); if (original) try { original.apply(console, arguments); } catch (e) {} };
+  });
+  window.addEventListener('flutter-first-frame', function () { log('OK: flutter-first-frame'); });
+  document.addEventListener('keydown', function (event) { if (event.keyCode === 48 || event.keyCode === 96) { hidden = !hidden; show(); } });
+  var seen = {};
+  var timer = setInterval(function () {
+    if (window.performance && performance.getEntriesByType) {
+      performance.getEntriesByType('resource').forEach(function (entry) {
+        if (seen[entry.name]) return;
+        seen[entry.name] = 1;
+        if (/yastatic|yandex|mc\.yandex|googletagmanager|fonts\.gstatic/.test(entry.name)) return;
+        log('loaded ' + entry.name.replace(location.origin, '').slice(0, 90) + ' ' + Math.round(entry.duration) + 'ms ' + (entry.transferSize ? Math.round(entry.transferSize / 1024) + 'KB' : ''));
+      });
+    }
+    var view = document.querySelector('flutter-view');
+    if (view && !seen.view) { seen.view = 1; log('flutter-view ' + view.clientWidth + 'x' + view.clientHeight + ' canvases ' + document.getElementsByTagName('canvas').length); }
+    if (Date.now() - start > 120000) clearInterval(timer);
+  }, 1000);
+  document.addEventListener('DOMContentLoaded', show);
+})();
+</script>
+  <title>Кодовые слова</title>
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if (typeof window.FinalizationRegistry !== 'function') {
+      window.FinalizationRegistry = function () {};
+      window.FinalizationRegistry.prototype.register = function () {};
+      window.FinalizationRegistry.prototype.unregister = function () { return false; };
+    }
+    if (typeof window.WeakRef !== 'function') {
+      window.WeakRef = function (target) { this.target = target; };
+      window.WeakRef.prototype.deref = function () { return this.target; };
+    }
+    (function () {
+      var path = location.pathname;
+      var isTvBuild = /\/(tv|lg)\/?$/.test(path);
+      var isTvBrowser = /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|GoogleTV|Android TV|AFT[A-Z]|CrKey|Chromecast|VIDAA|Opera TV|; TV[;)]/i.test(navigator.userAgent);
+      if (!isTvBuild && isTvBrowser && location.search.indexOf('notv') < 0) {
+        location.replace(path.replace(/\/?$/, '/') + 'tv/' + location.search + location.hash);
+        return;
+      }
+      if (typeof WebAssembly === 'object') return;
+      var userAgent = navigator.userAgent;
+      var chrome = userAgent.match(/Chrom(?:e|ium)\/(\d+)/);
+      var platform = userAgent.match(/Tizen [\d.]+|Web0S|webOS|NetCast|VIDAA|HbbTV|BRAVIA|Android [\d.]+|Opera TV|Windows NT [\d.]+|Mac OS X [\d_]+/i);
+      window.analyticsLayer = window.analyticsLayer || [];
+      var gtag = function () { window.analyticsLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-CK59GN9QYL');
+      gtag('event', 'webassembly_unsupported', {
+        is_tv: isTvBrowser || isTvBuild ? 'yes' : 'no',
+        tv_platform: platform ? platform[0] : 'unknown',
+        chrome_version: chrome ? chrome[1] : 'unknown',
+        user_agent_start: userAgent.slice(0, 100),
+        user_agent_end: userAgent.slice(100, 200)
+      });
+      var script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=G-CK59GN9QYL&l=analyticsLayer';
+      document.head.appendChild(script);
+      var isRussian = /^(ru|be|uk|kk)/i.test(navigator.language || 'ru');
+      var texts = isRussian
+        ? ['Этот браузер не запустит игру', 'К сожалению, он слишком старый для «Кодовых слов». Откройте игру на телефоне, планшете, компьютере или более новом телевизоре — там всё работает:', 'Спасибо, что заглянули!']
+        : ['This browser can\'t run the game', 'Sorry, it is too old for Codewords. Open the game on a phone, tablet, computer or a newer TV — it works there:', 'Thanks for stopping by!'];
+      document.addEventListener('DOMContentLoaded', function () {
+        var message = document.createElement('div');
+        message.id = 'unsupported';
+        message.innerHTML = '<h1></h1><p></p><p class="link">codewordparty.com/codewords</p><p class="thanks"></p>';
+        message.getElementsByTagName('h1')[0].textContent = texts[0];
+        message.getElementsByTagName('p')[0].textContent = texts[1];
+        message.getElementsByTagName('p')[2].textContent = texts[2];
+        document.body.appendChild(message);
+      });
+    })();
+    window.yaContextCb = window.yaContextCb || [];
+    window.showYandexFullscreenAd = function (blockId, isTouch, onShown, onFailed, onClosed) {
+      window.yaContextCb.push(function () {
+        Ya.Context.AdvManager.render({
+          blockId: blockId,
+          type: 'fullscreen',
+          platform: isTouch ? 'touch' : 'desktop',
+          onRender: function () { onShown(); },
+          onError: function (error) { onFailed(String((error && (error.type || error.code)) || 'error')); },
+          onClose: function () { onClosed(); }
+        });
+      });
+    };
+  </script>
+  <script src="https://yandex.ru/ads/system/context.js" async></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #171021; }
+    #unsupported { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 2147483647; background: #171021; color: #f3eefc; font-family: sans-serif; text-align: center; padding: 12vh 10vw 0; }
+    #unsupported h1 { margin: 0 0 3vh; font-size: 4.2vw; }
+    #unsupported p { margin: 0 auto 3vh; max-width: 70vw; font-size: 2.2vw; line-height: 1.4; color: #c9bddb; }
+    #unsupported .link { font-size: 3vw; font-weight: bold; color: #ffd23f; }
+  </style>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
