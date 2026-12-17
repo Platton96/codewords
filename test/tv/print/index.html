@@ -884,7 +884,7 @@
       document.getElementById('count').addEventListener('change', function (event) { setCount(parseInt(event.target.value, 10) || 1); });
       document.getElementById('redeal').addEventListener('click', function () { dealAll(); render(); });
       document.getElementById('print').addEventListener('click', function () {
-        gtag('event', 'print_boards', { mode: state.mode, board_size: state.size, boards_count: state.count, words_language: state.words });
+        gtag('event', 'print_boards', { mode: state.mode, board_size: state.size, boards_count: state.count, words_language: state.words, difficulty: state.mode === 'couple' ? state.difficulty : 'none' });
         window.print();
       });
       window.addEventListener('resize', fitSheets);
