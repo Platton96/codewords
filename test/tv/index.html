@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base href="/codewords/test/tv/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Кодовые слова — командная игра в слова для компании на одном экране. Капитаны видят ключ на телефоне по QR-коду.">
+  <meta name="theme-color" content="#171021">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Кодовые слова">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+
+  <title>Кодовые слова</title>
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if (typeof window.FinalizationRegistry !== 'function') {
+      window.FinalizationRegistry = function () {};
+      window.FinalizationRegistry.prototype.register = function () {};
+      window.FinalizationRegistry.prototype.unregister = function () { return false; };
+    }
+    if (typeof window.WeakRef !== 'function') {
+      window.WeakRef = function (target) { this.target = target; };
+      window.WeakRef.prototype.deref = function () { return this.target; };
+    }
+    (function () {
+      var path = location.pathname;
+      var isTvBuild = /\/tv\/?$/.test(path);
+      var isTvBrowser = /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|GoogleTV|Android TV|AFT[A-Z]|CrKey|Chromecast|VIDAA|Opera TV|; TV[;)]/i.test(navigator.userAgent);
+      if (!isTvBuild && isTvBrowser && location.search.indexOf('notv') < 0) {
+        location.replace(path.replace(/\/?$/, '/') + 'tv/' + location.search + location.hash);
+        return;
+      }
+      if (typeof WebAssembly === 'object') return;
+      var userAgent = navigator.userAgent;
+      var chrome = userAgent.match(/Chrom(?:e|ium)\/(\d+)/);
+      var platform = userAgent.match(/Tizen [\d.]+|Web0S|webOS|NetCast|VIDAA|HbbTV|BRAVIA|Android [\d.]+|Opera TV|Windows NT [\d.]+|Mac OS X [\d_]+/i);
+      window.analyticsLayer = window.analyticsLayer || [];
+      var gtag = function () { window.analyticsLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-CK59GN9QYL');
+      gtag('event', 'webassembly_unsupported', {
+        is_tv: isTvBrowser || isTvBuild ? 'yes' : 'no',
+        tv_platform: platform ? platform[0] : 'unknown',
+        chrome_version: chrome ? chrome[1] : 'unknown',
+        user_agent_start: userAgent.slice(0, 100),
+        user_agent_end: userAgent.slice(100, 200)
+      });
+      var script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=G-CK59GN9QYL&l=analyticsLayer';
+      document.head.appendChild(script);
+      var isRussian = /^(ru|be|uk|kk)/i.test(navigator.language || 'ru');
+      var texts = isRussian
+        ? ['Этот браузер не запустит игру', 'К сожалению, он слишком старый для «Кодовых слов». Откройте игру на телефоне, планшете, компьютере или более новом телевизоре — там всё работает:', 'Спасибо, что заглянули!']
+        : ['This browser can\'t run the game', 'Sorry, it is too old for Codewords. Open the game on a phone, tablet, computer or a newer TV — it works there:', 'Thanks for stopping by!'];
+      document.addEventListener('DOMContentLoaded', function () {
+        var message = document.createElement('div');
+        message.id = 'unsupported';
+        message.innerHTML = '<h1></h1><p></p><p class="link">codewordparty.com/codewords</p><p class="thanks"></p>';
+        message.getElementsByTagName('h1')[0].textContent = texts[0];
+        message.getElementsByTagName('p')[0].textContent = texts[1];
+        message.getElementsByTagName('p')[2].textContent = texts[2];
+        document.body.appendChild(message);
+      });
+    })();
+    window.yaContextCb = window.yaContextCb || [];
+    window.showYandexFullscreenAd = function (blockId, isTouch, onShown, onFailed, onClosed) {
+      window.yaContextCb.push(function () {
+        Ya.Context.AdvManager.render({
+          blockId: blockId,
+          type: 'fullscreen',
+          platform: isTouch ? 'touch' : 'desktop',
+          onRender: function () { onShown(); },
+          onError: function (error) { onFailed(String((error && (error.type || error.code)) || 'error')); },
+          onClose: function () { onClosed(); }
+        });
+      });
+    };
+  </script>
+  <script src="https://yandex.ru/ads/system/context.js" async></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #171021; }
+    #unsupported { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 2147483647; background: #171021; color: #f3eefc; font-family: sans-serif; text-align: center; padding: 12vh 10vw 0; }
+    #unsupported h1 { margin: 0 0 3vh; font-size: 4.2vw; }
+    #unsupported p { margin: 0 auto 3vh; max-width: 70vw; font-size: 2.2vw; line-height: 1.4; color: #c9bddb; }
+    #unsupported .link { font-size: 3vw; font-weight: bold; color: #ffd23f; }
+  </style>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

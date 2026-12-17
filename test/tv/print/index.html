@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Кодовые слова для печати: поля с разными словами и ключи капитанов на листах A4 — для уроков, разговорных клубов и игры без телефона.">
+  <meta name="theme-color" content="#171021">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
+  <title>Кодовые слова — печать</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CK59GN9QYL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-CK59GN9QYL');
+  </script>
+  <script src="words.js"></script>
+  <style>
+    :root {
+      --background: #171021;
+      --panel: rgba(255, 255, 255, 0.05);
+      --panel-border: rgba(255, 255, 255, 0.12);
+      --text: #f4eef7;
+      --text-soft: rgba(244, 238, 247, 0.62);
+      --accent: #e3b23c;
+      --red: #d4483f;
+      --blue: #3f7ed4;
+      --green: #2f9e5b;
+      --ink: #1d1626;
+      --ink-soft: #6b6275;
+      --line: #b9b2c2;
+      --sheet-zoom: 1;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; }
+
+    body {
+      background: var(--background);
+      color: var(--text);
+      font-family: 'Golos Text', system-ui, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .controls {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: rgba(23, 16, 33, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--panel-border);
+      padding: 16px;
+    }
+
+    .controls-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 14px 22px;
+    }
+
+    .brand {
+      flex: 1 1 100%;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand a { color: var(--text-soft); font-size: 14px; }
+
+    .hint { flex: 1 1 100%; margin: -6px 0 0; color: var(--text-soft); font-size: 14px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    .field-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-soft);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 3px;
+    }
+
+    .segmented button {
+      font: inherit;
+      font-size: 15px;
+      color: var(--text-soft);
+      background: none;
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: rgba(227, 178, 60, 0.18);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 3px;
+    }
+
+    .stepper button {
+      font: inherit;
+      font-size: 20px;
+      line-height: 1;
+      width: 38px;
+      height: 38px;
+      color: var(--text);
+      background: none;
+      border: 0;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .stepper button:hover, .segmented button:hover { background: rgba(255, 255, 255, 0.08); }
+
+    .stepper input {
+      font: inherit;
+      font-size: 17px;
+      font-weight: 600;
+      width: 52px;
+      text-align: center;
+      color: var(--text);
+      background: none;
+      border: 0;
+      -moz-appearance: textfield;
+    }
+
+    .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    .actions { display: flex; gap: 10px; margin-left: auto; }
+
+    .button {
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 12px;
+      padding: 12px 18px;
+      cursor: pointer;
+      border: 1px solid var(--panel-border);
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .button-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #2a1d05;
+    }
+
+    .summary { flex: 1 1 100%; margin: 0; color: var(--text-soft); font-size: 14px; }
+
+    .sheets {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 16px 48px;
+    }
+
+    .sheet {
+      zoom: var(--sheet-zoom);
+      width: 210mm;
+      height: 297mm;
+      padding: 10mm 12mm 8mm;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 0.6mm solid var(--ink);
+      padding-bottom: 2.5mm;
+      margin-bottom: 4mm;
+    }
+
+    .sheet-title { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 6mm; }
+
+    .sheet-meta { font-size: 3.6mm; color: var(--ink-soft); }
+
+    .sheet-meta b { color: var(--ink); font-size: 4.4mm; }
+
+    .board {
+      display: grid;
+      gap: 2mm;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 0.4mm solid var(--ink);
+      border-radius: 2.2mm;
+      padding: 0 2mm;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 1.4mm;
+      right: 1.4mm;
+      width: 3.6mm;
+      height: 3.6mm;
+      border: 0.25mm solid var(--line);
+      border-radius: 0.6mm;
+    }
+
+    .tracker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2mm 8mm;
+      margin-top: 4mm;
+      font-size: 3.6mm;
+      font-weight: 600;
+    }
+
+    .tracker-group { display: flex; align-items: center; gap: 1.4mm; }
+
+    .tracker-label { margin-right: 1mm; }
+
+    .box {
+      width: 4.2mm;
+      height: 4.2mm;
+      border: 0.3mm solid var(--ink);
+      border-radius: 0.6mm;
+    }
+
+    .box-round { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.4mm; color: var(--ink-soft); }
+
+    .box-red { border-color: var(--red); background: rgba(212, 72, 63, 0.1); }
+
+    .box-blue { border-color: var(--blue); background: rgba(63, 126, 212, 0.1); }
+
+    .box-green { border-color: var(--green); background: rgba(47, 158, 91, 0.1); }
+
+    .rules {
+      margin: 3mm 0 0;
+      font-size: 3.3mm;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .rules b { font-weight: 700; }
+
+    .links {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 5mm;
+      padding-top: 3mm;
+    }
+
+    .links-text { flex: 1; font-size: 3.3mm; line-height: 1.35; color: var(--ink-soft); }
+
+    .links-text strong { display: block; color: var(--ink); font-size: 3.8mm; margin-bottom: 0.8mm; }
+
+    .link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.8mm;
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 2.9mm;
+      font-weight: 600;
+      text-align: center;
+      width: 25mm;
+    }
+
+    .link img { width: 21mm; height: 21mm; display: block; }
+
+    .link span { color: var(--ink-soft); font-weight: 400; font-size: 2.5mm; }
+
+    .cut {
+      position: relative;
+      margin: 4mm -12mm 0;
+      border-top: 0.35mm dashed var(--ink-soft);
+    }
+
+    .cut::before {
+      content: '✂';
+      position: absolute;
+      left: 6mm;
+      top: -2.6mm;
+      background: #fff;
+      padding: 0 1.5mm;
+      font-size: 4mm;
+      line-height: 1;
+      color: var(--ink-soft);
+    }
+
+    .cut-label {
+      position: absolute;
+      right: 12mm;
+      top: -2.2mm;
+      background: #fff;
+      padding: 0 1.5mm;
+      font-size: 2.8mm;
+      color: var(--ink-soft);
+    }
+
+    .keys {
+      display: flex;
+      margin: 0 -12mm;
+    }
+
+    .key {
+      flex: 1;
+      display: flex;
+      gap: 5mm;
+      align-items: center;
+      justify-content: center;
+      padding: 5mm 6mm 0;
+    }
+
+    .key + .key { border-left: 0.35mm dashed var(--ink-soft); }
+
+    .key-grid { display: grid; gap: 0.8mm; }
+
+    .key-cell {
+      width: 8.4mm;
+      height: 8.4mm;
+      border: 0.3mm solid var(--line);
+      border-radius: 1mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 4mm;
+      color: #fff;
+    }
+
+    .key-red { background: var(--red); border-color: var(--red); }
+
+    .key-blue { background: var(--blue); border-color: var(--blue); }
+
+    .key-black { background: var(--ink); border-color: var(--ink); }
+
+    .key-agent { background: var(--green); border-color: var(--green); }
+
+    .key-info { font-size: 3mm; line-height: 1.45; color: var(--ink-soft); max-width: 40mm; }
+
+    .key-info strong { display: block; font-size: 3.6mm; color: var(--ink); margin-bottom: 1mm; }
+
+    .key-legend { display: flex; flex-direction: column; gap: 0.6mm; margin-top: 1.4mm; }
+
+    .key-legend span { display: flex; align-items: center; gap: 1.4mm; }
+
+    .key-legend i {
+      width: 3.4mm;
+      height: 3.4mm;
+      border-radius: 0.6mm;
+      border: 0.3mm solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-style: normal;
+      font-weight: 700;
+      font-size: 2.2mm;
+      color: #fff;
+    }
+
+    @media (max-width: 720px) {
+      .controls { position: static; }
+      .actions { margin-left: 0; width: 100%; }
+      .actions .button { flex: 1; }
+    }
+
+    @page { size: A4 portrait; margin: 0; }
+
+    @media print {
+      body { background: #fff; }
+      .controls { display: none; }
+      .sheets { display: block; padding: 0; }
+      .sheet { zoom: 1; box-shadow: none; break-after: page; page-break-after: always; }
+      .sheet:last-child { break-after: auto; page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="controls">
+    <div class="controls-inner">
+      <div class="brand">
+        <h1 data-text="title"></h1>
+        <a href="../" data-text="backToGame"></a>
+      </div>
+      <p class="hint" data-text="hint"></p>
+      <div class="field">
+        <span class="field-label" data-text="modeLabel"></span>
+        <div class="segmented" data-option="mode">
+          <button type="button" value="teams" data-text="modeTeams"></button>
+          <button type="button" value="couple" data-text="modeCouple"></button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label" data-text="sizeLabel"></span>
+        <div class="segmented" data-option="size">
+          <button type="button" value="4">4×4</button>
+          <button type="button" value="5">5×5</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label" data-text="countLabel"></span>
+        <div class="stepper">
+          <button type="button" id="count-minus" aria-label="−">−</button>
+          <input id="count" type="number" min="1" max="60" inputmode="numeric">
+          <button type="button" id="count-plus" aria-label="+">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label" data-text="wordsLabel"></span>
+        <div class="segmented" data-option="words">
+          <button type="button" value="ru">Русские</button>
+          <button type="button" value="en">English</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label" data-text="pageLanguageLabel"></span>
+        <div class="segmented" data-option="lang">
+          <button type="button" value="ru">RU</button>
+          <button type="button" value="en">EN</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="button" id="redeal" data-text="redeal"></button>
+        <button type="button" class="button button-primary" id="print" data-text="print"></button>
+      </div>
+      <p class="summary" id="summary"></p>
+    </div>
+  </header>
+  <main class="sheets" id="sheets"></main>
+  <script>
+    (function () {
+      var TEXT = {
+        ru: {
+          title: 'Кодовые слова — печать',
+          backToGame: 'Играть на экране →',
+          hint: 'Каждое поле со своими словами и ключом. Лист A4: сверху поле для игроков, снизу ключ — отрежьте его по линии и отдайте капитанам.',
+          modeLabel: 'Режим',
+          modeTeams: 'Команды',
+          modeCouple: 'Для двоих',
+          sizeLabel: 'Поле',
+          countLabel: 'Сколько полей',
+          wordsLabel: 'Слова',
+          pageLanguageLabel: 'Язык листа',
+          redeal: 'Другие слова',
+          print: 'Распечатать',
+          summary: function (count) { return 'Листов A4: ' + count + '. Выберите в печати «Без полей» или масштаб 100%.'; },
+          gameName: 'Кодовые слова',
+          board: 'Поле',
+          teamsMeta: 'Команды',
+          coupleMeta: 'Для двоих',
+          red: 'Красные',
+          blue: 'Синие',
+          turns: 'Ходы',
+          agents: 'Агенты',
+          teamsRules: function (red, blue) {
+            return '<b>Как играть.</b> Две команды, в каждой капитан — только капитаны видят ключ. Начинают <b>красные</b>. ' +
+              'Капитан называет одно слово и число: сколько слов его цвета с ним связано. Команда показывает слова по одному; ' +
+              'капитан говорит цвет, слово отмечают в уголке: <b>К</b> — красное, <b>С</b> — синее, <b>○</b> — мирное. ' +
+              'Ошиблись — ход у соперников. Побеждает команда, которая первой найдёт все свои слова (красных ' + red + ', синих ' + blue + '). ' +
+              '<b>✖ Чёрное слово</b> — сразу поражение.';
+          },
+          coupleRules: function (agents, turns) {
+            return '<b>Как играть.</b> Вдвоём против времени: у каждого свой ключ, найдите вместе всех ' + agents + ' агентов за ' + turns + ' ходов. ' +
+              'Подсказывающий называет одно слово и число, партнёр показывает слова. Зелёное у подсказывающего — агент: обведите слово, угадывайте дальше. ' +
+              'Пустое — ход окончен, поставьте в уголке номер подсказывающего. <b>✖</b> — поражение. ' +
+              'Каждый ход зачёркивает кружок, роли меняются. Ходы кончились — без подсказок: любая ошибка проигрывает.';
+          },
+          linksTitle: 'Кодовые слова на телефоне, планшете и ТВ',
+          linksBody: 'Бесплатно. Ключ капитаны видят у себя в телефоне по QR-коду — печатать ничего не нужно.',
+          appStore: 'App Store',
+          appStoreHint: 'iPhone и iPad',
+          googlePlay: 'Google Play',
+          googlePlayHint: 'Android',
+          web: 'В браузере',
+          webHint: 'codewordparty.com',
+          cutTeams: 'ключ капитанов',
+          cutCouple: 'ключи игроков',
+          captainKey: 'Ключ капитана',
+          playerKey: function (player) { return 'Ключ игрока ' + player; },
+          startsRed: 'Начинают красные',
+          legendRed: 'красное',
+          legendBlue: 'синее',
+          legendBlack: 'чёрное',
+          legendNeutral: 'мирное',
+          legendAgent: 'агент',
+          legendBystander: 'прохожий',
+          legendAssassin: 'поражение',
+          redLetter: 'К',
+          blueLetter: 'С'
+        },
+        en: {
+          title: 'Codewords — print',
+          backToGame: 'Play on screen →',
+          hint: 'Every board has its own words and key. One A4 sheet: the board for players on top, the key at the bottom — cut it off along the line and give it to the captains.',
+          modeLabel: 'Mode',
+          modeTeams: 'Teams',
+          modeCouple: 'For two',
+          sizeLabel: 'Board',
+          countLabel: 'Boards',
+          wordsLabel: 'Words',
+          pageLanguageLabel: 'Sheet language',
+          redeal: 'New words',
+          print: 'Print',
+          summary: function (count) { return 'A4 sheets: ' + count + '. In the print dialog choose no margins or 100% scale.'; },
+          gameName: 'Codewords',
+          board: 'Board',
+          teamsMeta: 'Teams',
+          coupleMeta: 'For two',
+          red: 'Red',
+          blue: 'Blue',
+          turns: 'Turns',
+          agents: 'Agents',
+          teamsRules: function (red, blue) {
+            return '<b>How to play.</b> Two teams, each with a captain — only captains see the key. <b>Red</b> goes first. ' +
+              'The captain says one word and a number: how many words of their color it links to. The team points at words one by one; ' +
+              'the captain names the color and you mark it in the corner: <b>R</b> red, <b>B</b> blue, <b>○</b> neutral. ' +
+              'A miss passes the turn. The first team to find all its words wins (red ' + red + ', blue ' + blue + '). ' +
+              '<b>✖ The black word</b> loses at once.';
+          },
+          coupleRules: function (agents, turns) {
+            return '<b>How to play.</b> Two players against the clock: each has their own key; find all ' + agents + ' agents together in ' + turns + ' turns. ' +
+              'The clue giver says one word and a number, the partner points at words. Green on the clue giver\'s key is an agent: circle it and keep guessing. ' +
+              'Blank ends the turn — write the clue giver\'s number in the corner. <b>✖</b> loses. ' +
+              'Each turn crosses out a circle and the roles swap. Out of turns — no more clues, any miss loses.';
+          },
+          linksTitle: 'Codewords on phones, tablets and TV',
+          linksBody: 'Free. Captains see the key on their own phone through a QR code — nothing to print.',
+          appStore: 'App Store',
+          appStoreHint: 'iPhone & iPad',
+          googlePlay: 'Google Play',
+          googlePlayHint: 'Android',
+          web: 'In a browser',
+          webHint: 'codewordparty.com',
+          cutTeams: 'captains\' key',
+          cutCouple: 'player keys',
+          captainKey: 'Captain\'s key',
+          playerKey: function (player) { return 'Player ' + player + ' key'; },
+          startsRed: 'Red goes first',
+          legendRed: 'red',
+          legendBlue: 'blue',
+          legendBlack: 'black',
+          legendNeutral: 'neutral',
+          legendAgent: 'agent',
+          legendBystander: 'bystander',
+          legendAssassin: 'loses',
+          redLetter: 'R',
+          blueLetter: 'B'
+        }
+      };
+
+      var LINKS = [
+        { url: 'https://apps.apple.com/app/id6842339003', qr: 'qr-app-store.svg', name: 'appStore', hint: 'appStoreHint' },
+        { url: 'https://play.google.com/store/apps/details?id=com.platton96.codewordparty', qr: 'qr-google-play.svg', name: 'googlePlay', hint: 'googlePlayHint' },
+        { url: 'https://codewordparty.com/codewords/', qr: 'qr-web.svg', name: 'web', hint: 'webHint' }
+      ];
+
+      var TEAMS_COMPOSITION = {
+        4: { red: 6, blue: 5, neutral: 4, black: 1 },
+        5: { red: 9, blue: 8, neutral: 7, black: 1 }
+      };
+
+      var COUPLE_QUOTAS = {
+        4: [['g', 'g', 2], ['g', 'n', 3], ['g', 'k', 1], ['n', 'g', 3], ['k', 'g', 1], ['n', 'n', 5], ['k', 'k', 1]],
+        5: [['g', 'g', 3], ['g', 'n', 5], ['g', 'k', 1], ['n', 'g', 5], ['k', 'g', 1], ['n', 'n', 7], ['n', 'k', 1], ['k', 'n', 1], ['k', 'k', 1]]
+      };
+
+      var COUPLE_TURNS = {
+        easy: { 4: 7, 5: 11 },
+        normal: { 4: 6, 5: 9 },
+        hard: { 4: 5, 5: 7 }
+      };
+
+      var MAX_COUNT = 60;
+      var params = new URLSearchParams(location.search);
+      var browserLanguage = /^ru|^be|^uk|^kk/i.test(navigator.language || '') ? 'ru' : 'en';
+      var pageLanguage = params.get('lang') === 'en' || params.get('lang') === 'ru' ? params.get('lang') : browserLanguage;
+
+      var state = {
+        mode: params.get('mode') === 'couple' ? 'couple' : 'teams',
+        size: params.get('size') === '4' ? 4 : 5,
+        count: clampCount(parseInt(params.get('count'), 10) || 6),
+        words: params.get('words') === 'en' || params.get('words') === 'ru' ? params.get('words') : pageLanguage,
+        lang: pageLanguage,
+        difficulty: Object.prototype.hasOwnProperty.call(COUPLE_TURNS, params.get('difficulty')) ? params.get('difficulty') : 'normal'
+      };
+
+      var deals = [];
+      var pool = [];
+
+      function clampCount(value) { return Math.max(1, Math.min(MAX_COUNT, value)); }
+
+      function shuffled(items) {
+        var result = items.slice();
+        for (var index = result.length - 1; index > 0; index--) {
+          var other = randomBelow(index + 1);
+          var swap = result[index];
+          result[index] = result[other];
+          result[other] = swap;
+        }
+        return result;
+      }
+
+      function randomBelow(limit) {
+        if (window.crypto && crypto.getRandomValues) {
+          var buffer = new Uint32Array(1);
+          crypto.getRandomValues(buffer);
+          return buffer[0] % limit;
+        }
+        return Math.floor(Math.random() * limit);
+      }
+
+      function repeated(entries) {
+        return entries.reduce(function (result, entry) {
+          for (var index = 0; index < entry.count; index++) result.push(entry.value);
+          return result;
+        }, []);
+      }
+
+      function nextDeal() {
+        var cardsCount = state.size * state.size;
+        if (pool.length < cardsCount) pool = shuffled(window.PRINT_WORDS.map(function (word, index) { return index; }));
+        return { wordIndexes: pool.splice(0, cardsCount), keys: dealKeys() };
+      }
+
+      function dealAll() {
+        pool = [];
+        deals = [];
+        while (deals.length < state.count) deals.push(nextDeal());
+      }
+
+      function dealKeys() {
+        if (state.mode === 'teams') {
+          var composition = TEAMS_COMPOSITION[state.size];
+          return shuffled(repeated(Object.keys(composition).map(function (type) {
+            return { value: type, count: composition[type] };
+          })));
+        }
+        return shuffled(repeated(COUPLE_QUOTAS[state.size].map(function (quota) {
+          return { value: [quota[0], quota[1]], count: quota[2] };
+        })));
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+        });
+      }
+
+      function wordFontSize(word) {
+        var cellWidth = state.size === 5 ? 33 : 42;
+        var base = state.size === 5 ? 5.2 : 6.4;
+        var longestLine = word.split(' ').reduce(function (longest, part) { return Math.max(longest, part.length); }, 0);
+        return Math.min(base, cellWidth / (longestLine * 0.8)).toFixed(2);
+      }
+
+      function boxes(count, className, numbered) {
+        var html = '';
+        for (var index = 1; index <= count; index++) {
+          html += '<span class="box ' + className + '">' + (numbered ? index : '') + '</span>';
+        }
+        return html;
+      }
+
+      function renderTracker(text) {
+        if (state.mode === 'teams') {
+          var composition = TEAMS_COMPOSITION[state.size];
+          return '<div class="tracker">' +
+            '<div class="tracker-group"><span class="tracker-label">' + text.red + '</span>' + boxes(composition.red, 'box-red') + '</div>' +
+            '<div class="tracker-group"><span class="tracker-label">' + text.blue + '</span>' + boxes(composition.blue, 'box-blue') + '</div>' +
+            '</div>';
+        }
+        return '<div class="tracker">' +
+          '<div class="tracker-group"><span class="tracker-label">' + text.turns + '</span>' + boxes(COUPLE_TURNS[state.difficulty][state.size], 'box-round', true) + '</div>' +
+          '<div class="tracker-group"><span class="tracker-label">' + text.agents + '</span>' + boxes(coupleAgentsCount(), 'box-green') + '</div>' +
+          '</div>';
+      }
+
+      function coupleAgentsCount() {
+        return COUPLE_QUOTAS[state.size].reduce(function (sum, quota) {
+          return sum + (quota[0] === 'g' || quota[1] === 'g' ? quota[2] : 0);
+        }, 0);
+      }
+
+      function renderRules(text) {
+        if (state.mode === 'teams') {
+          var composition = TEAMS_COMPOSITION[state.size];
+          return '<p class="rules">' + text.teamsRules(composition.red, composition.blue) + '</p>';
+        }
+        return '<p class="rules">' + text.coupleRules(coupleAgentsCount(), COUPLE_TURNS[state.difficulty][state.size]) + '</p>';
+      }
+
+      function renderLinks(text) {
+        return '<div class="links">' +
+          '<div class="links-text"><strong>' + text.linksTitle + '</strong>' + text.linksBody + '</div>' +
+          LINKS.map(function (link) {
+            return '<a class="link" href="' + link.url + '"><img src="' + link.qr + '" alt="">' +
+              text[link.name] + '<span>' + text[link.hint] + '</span></a>';
+          }).join('') +
+          '</div>';
+      }
+
+      function keyCell(type, text) {
+        switch (type) {
+          case 'red': return '<span class="key-cell key-red">' + text.redLetter + '</span>';
+          case 'blue': return '<span class="key-cell key-blue">' + text.blueLetter + '</span>';
+          case 'black': return '<span class="key-cell key-black">✖</span>';
+          case 'g': return '<span class="key-cell key-agent">●</span>';
+          case 'k': return '<span class="key-cell key-black">✖</span>';
+          default: return '<span class="key-cell"></span>';
+        }
+      }
+
+      function renderKey(types, title, number, legend, text) {
+        return '<div class="key">' +
+          '<div class="key-grid" style="grid-template-columns: repeat(' + state.size + ', 8.4mm)">' +
+          types.map(function (type) { return keyCell(type, text); }).join('') +
+          '</div>' +
+          '<div class="key-info"><strong>' + title + '</strong>' + text.board + ' № ' + number + legend + '</div>' +
+          '</div>';
+      }
+
+      function legendItem(className, symbol, label) {
+        return '<span><i class="' + className + '">' + symbol + '</i>' + label + '</span>';
+      }
+
+      function renderKeys(deal, number, text) {
+        if (state.mode === 'teams') {
+          var teamsLegend = '<div class="key-legend">' +
+            '<span>' + text.startsRed + '</span>' +
+            legendItem('key-red', text.redLetter, text.legendRed) +
+            legendItem('key-blue', text.blueLetter, text.legendBlue) +
+            legendItem('key-black', '✖', text.legendBlack) +
+            legendItem('', '', text.legendNeutral) +
+            '</div>';
+          var key = renderKey(deal.keys, text.captainKey, number, teamsLegend, text);
+          return '<div class="keys">' + key + key + '</div>';
+        }
+        var coupleLegend = '<div class="key-legend">' +
+          legendItem('key-agent', '●', text.legendAgent) +
+          legendItem('', '', text.legendBystander) +
+          legendItem('key-black', '✖', text.legendAssassin) +
+          '</div>';
+        return '<div class="keys">' +
+          [0, 1].map(function (player) {
+            return renderKey(deal.keys.map(function (pair) { return pair[player]; }), text.playerKey(player + 1), number, coupleLegend, text);
+          }).join('') +
+          '</div>';
+      }
+
+      function renderSheet(deal, index, text) {
+        var number = index + 1;
+        var rowHeight = state.size === 5 ? 24 : 30;
+        var cards = deal.wordIndexes.map(function (wordIndex) {
+          var word = window.PRINT_WORDS[wordIndex][state.words === 'ru' ? 0 : 1];
+          return '<div class="card" style="font-size:' + wordFontSize(word) + 'mm">' + escapeHtml(word) + '</div>';
+        }).join('');
+        return '<section class="sheet">' +
+          '<div class="sheet-header">' +
+          '<span class="sheet-title">' + text.gameName + '</span>' +
+          '<span class="sheet-meta">' + (state.mode === 'teams' ? text.teamsMeta : text.coupleMeta) + ' · ' + state.size + '×' + state.size + ' · <b>' + text.board + ' № ' + number + '</b></span>' +
+          '</div>' +
+          '<div class="board" style="grid-template-columns: repeat(' + state.size + ', 1fr); grid-auto-rows: ' + rowHeight + 'mm">' + cards + '</div>' +
+          renderTracker(text) +
+          renderRules(text) +
+          renderLinks(text) +
+          '<div class="cut"><span class="cut-label">' + (state.mode === 'teams' ? text.cutTeams : text.cutCouple) + ' · ' + text.board + ' № ' + number + '</span></div>' +
+          renderKeys(deal, number, text) +
+          '</section>';
+      }
+
+      function render() {
+        var text = TEXT[state.lang];
+        document.documentElement.lang = state.lang;
+        document.title = text.title;
+        document.querySelectorAll('[data-text]').forEach(function (element) {
+          element.textContent = text[element.getAttribute('data-text')];
+        });
+        document.querySelectorAll('[data-option]').forEach(function (group) {
+          var option = group.getAttribute('data-option');
+          group.querySelectorAll('button').forEach(function (button) {
+            button.setAttribute('aria-pressed', String(button.value === String(state[option])));
+          });
+        });
+        document.getElementById('count').value = state.count;
+        document.getElementById('summary').textContent = text.summary(state.count);
+        document.getElementById('sheets').innerHTML = deals.map(function (deal, index) { return renderSheet(deal, index, text); }).join('');
+        fitSheets();
+        fitWords();
+        saveToUrl();
+      }
+
+      function fitWords() {
+        var root = document.documentElement.style;
+        var zoom = root.getPropertyValue('--sheet-zoom');
+        root.setProperty('--sheet-zoom', '1');
+        document.querySelectorAll('.card').forEach(function (card) {
+          var size = parseFloat(card.style.fontSize);
+          while (card.scrollWidth > card.clientWidth && size > 2.6) {
+            size -= 0.2;
+            card.style.fontSize = size.toFixed(2) + 'mm';
+          }
+        });
+        root.setProperty('--sheet-zoom', zoom);
+      }
+
+      function fitSheets() {
+        var sheetWidth = 210 * 96 / 25.4;
+        var zoom = Math.min(1, (document.documentElement.clientWidth - 32) / sheetWidth);
+        document.documentElement.style.setProperty('--sheet-zoom', zoom.toFixed(3));
+      }
+
+      function saveToUrl() {
+        var query = new URLSearchParams({ mode: state.mode, size: state.size, count: state.count, words: state.words, lang: state.lang, difficulty: state.difficulty });
+        try { history.replaceState(null, '', '?' + query.toString()); } catch (error) {}
+      }
+
+      function setCount(value) {
+        state.count = clampCount(value);
+        deals = deals.slice(0, state.count);
+        while (deals.length < state.count) deals.push(nextDeal());
+        render();
+      }
+
+      document.querySelectorAll('[data-option]').forEach(function (group) {
+        var option = group.getAttribute('data-option');
+        group.addEventListener('click', function (event) {
+          var button = event.target.closest('button');
+          if (!button) return;
+          var value = option === 'size' ? parseInt(button.value, 10) : button.value;
+          if (value === state[option]) return;
+          state[option] = value;
+          if (option === 'mode' || option === 'size') dealAll();
+          render();
+        });
+      });
+
+      document.getElementById('count-minus').addEventListener('click', function () { setCount(state.count - 1); });
+      document.getElementById('count-plus').addEventListener('click', function () { setCount(state.count + 1); });
+      document.getElementById('count').addEventListener('change', function (event) { setCount(parseInt(event.target.value, 10) || 1); });
+      document.getElementById('redeal').addEventListener('click', function () { dealAll(); render(); });
+      document.getElementById('print').addEventListener('click', function () {
+        gtag('event', 'print_boards', { mode: state.mode, board_size: state.size, boards_count: state.count, words_language: state.words });
+        window.print();
+      });
+      window.addEventListener('resize', fitSheets);
+
+      dealAll();
+      render();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWords);
+    })();
+  </script>
+</body>
+</html>
