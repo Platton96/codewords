@@ -18,6 +18,7 @@
     gtag('config', 'G-CK59GN9QYL');
   </script>
   <script src="words.js"></script>
+  <script src="qrcode.js"></script>
   <style>
     :root {
       --background: #171021;
@@ -268,8 +269,6 @@
       border-radius: 0.6mm;
     }
 
-    .box-round { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.4mm; color: var(--ink-soft); }
-
     .box-red { border-color: var(--red); background: rgba(212, 72, 63, 0.1); }
 
     .box-blue { border-color: var(--blue); background: rgba(63, 126, 212, 0.1); }
@@ -381,6 +380,12 @@
 
     .key-agent { background: var(--green); border-color: var(--green); }
 
+    .qr { width: 40mm; height: 40mm; flex: none; }
+
+    .qr svg { display: block; width: 100%; height: 100%; }
+
+    .qr-caption { display: block; margin-top: 1.4mm; }
+
     .key-info { font-size: 3mm; line-height: 1.45; color: var(--ink-soft); max-width: 40mm; }
 
     .key-info strong { display: block; font-size: 3.6mm; color: var(--ink); margin-bottom: 1mm; }
@@ -451,17 +456,17 @@
         </div>
       </div>
       <div class="field">
-        <span class="field-label" data-text="wordsLabel"></span>
-        <div class="segmented" data-option="words">
-          <button type="button" value="ru">Русские</button>
+        <span class="field-label" data-text="languageLabel"></span>
+        <div class="segmented" data-option="lang">
+          <button type="button" value="ru">Русский</button>
           <button type="button" value="en">English</button>
         </div>
       </div>
       <div class="field">
-        <span class="field-label" data-text="pageLanguageLabel"></span>
-        <div class="segmented" data-option="lang">
-          <button type="button" value="ru">RU</button>
-          <button type="button" value="en">EN</button>
+        <span class="field-label" data-text="keyLabel"></span>
+        <div class="segmented" data-option="key">
+          <button type="button" value="sheet" data-text="keySheet"></button>
+          <button type="button" value="qr" data-text="keyQr"></button>
         </div>
       </div>
       <div class="actions">
@@ -484,8 +489,13 @@
           modeCouple: 'Для двоих',
           sizeLabel: 'Поле',
           countLabel: 'Сколько полей',
-          wordsLabel: 'Слова',
-          pageLanguageLabel: 'Язык листа',
+          hintQr: 'Каждое поле со своими словами и ключом. Лист A4: сверху поле для игроков, снизу QR-код ключа — капитаны сканируют его телефоном, ключ открывается в браузере.',
+          languageLabel: 'Язык',
+          keyLabel: 'Ключ',
+          keySheet: 'На листе',
+          keyQr: 'QR-код',
+          qrTeams: 'Капитаны, отсканируйте телефоном — ключ откроется в браузере.',
+          qrCouple: function (player) { return 'Игрок ' + player + ', отсканируйте телефоном — ваш ключ откроется в браузере.'; },
           redeal: 'Другие слова',
           print: 'Распечатать',
           summary: function (count) { return 'Листов A4: ' + count + '. Выберите в печати «Без полей» или масштаб 100%.'; },
@@ -495,7 +505,6 @@
           coupleMeta: 'Для двоих',
           red: 'Красные',
           blue: 'Синие',
-          turns: 'Ходы',
           agents: 'Агенты',
           teamsRules: function (red, blue) {
             return '<b>Как играть.</b> Две команды, в каждой капитан — только капитаны видят ключ. Начинают <b>красные</b>. ' +
@@ -504,11 +513,10 @@
               'Ошиблись — ход у соперников. Побеждает команда, которая первой найдёт все свои слова (красных ' + red + ', синих ' + blue + '). ' +
               '<b>✖ Чёрное слово</b> — сразу поражение.';
           },
-          coupleRules: function (agents, turns) {
-            return '<b>Как играть.</b> Вдвоём против времени: у каждого свой ключ, найдите вместе всех ' + agents + ' агентов за ' + turns + ' ходов. ' +
+          coupleRules: function (agents) {
+            return '<b>Как играть.</b> Вдвоём, вместе: у каждого свой ключ, найдите всех ' + agents + ' агентов. ' +
               'Подсказывающий называет одно слово и число, партнёр показывает слова. Зелёное у подсказывающего — агент: обведите слово, угадывайте дальше. ' +
-              'Пустое — ход окончен, поставьте в уголке номер подсказывающего. <b>✖</b> — поражение. ' +
-              'Каждый ход зачёркивает кружок, роли меняются. Ходы кончились — без подсказок: любая ошибка проигрывает.';
+              'Пустое — ход окончен, поставьте в уголке номер подсказывающего, роли меняются. <b>✖</b> — поражение.';
           },
           linksTitle: 'Кодовые слова на телефоне, планшете и ТВ',
           linksBody: 'Бесплатно. Ключ капитаны видят у себя в телефоне по QR-коду — печатать ничего не нужно.',
@@ -542,8 +550,13 @@
           modeCouple: 'For two',
           sizeLabel: 'Board',
           countLabel: 'Boards',
-          wordsLabel: 'Words',
-          pageLanguageLabel: 'Sheet language',
+          hintQr: 'Every board has its own words and key. One A4 sheet: the board for players on top, a QR code of the key at the bottom — captains scan it with their phones and the key opens in the browser.',
+          languageLabel: 'Language',
+          keyLabel: 'Key',
+          keySheet: 'On the sheet',
+          keyQr: 'QR code',
+          qrTeams: 'Captains, scan with your phone — the key opens in the browser.',
+          qrCouple: function (player) { return 'Player ' + player + ', scan with your phone — your key opens in the browser.'; },
           redeal: 'New words',
           print: 'Print',
           summary: function (count) { return 'A4 sheets: ' + count + '. In the print dialog choose no margins or 100% scale.'; },
@@ -553,7 +566,6 @@
           coupleMeta: 'For two',
           red: 'Red',
           blue: 'Blue',
-          turns: 'Turns',
           agents: 'Agents',
           teamsRules: function (red, blue) {
             return '<b>How to play.</b> Two teams, each with a captain — only captains see the key. <b>Red</b> goes first. ' +
@@ -562,11 +574,10 @@
               'A miss passes the turn. The first team to find all its words wins (red ' + red + ', blue ' + blue + '). ' +
               '<b>✖ The black word</b> loses at once.';
           },
-          coupleRules: function (agents, turns) {
-            return '<b>How to play.</b> Two players against the clock: each has their own key; find all ' + agents + ' agents together in ' + turns + ' turns. ' +
+          coupleRules: function (agents) {
+            return '<b>How to play.</b> Two players together: each has their own key; find all ' + agents + ' agents. ' +
               'The clue giver says one word and a number, the partner points at words. Green on the clue giver\'s key is an agent: circle it and keep guessing. ' +
-              'Blank ends the turn — write the clue giver\'s number in the corner. <b>✖</b> loses. ' +
-              'Each turn crosses out a circle and the roles swap. Out of turns — no more clues, any miss loses.';
+              'Blank ends the turn — write the clue giver\'s number in the corner, and the roles swap. <b>✖</b> loses.';
           },
           linksTitle: 'Codewords on phones, tablets and TV',
           linksBody: 'Free. Captains see the key on their own phone through a QR code — nothing to print.',
@@ -609,11 +620,8 @@
         5: [['g', 'g', 3], ['g', 'n', 5], ['g', 'k', 1], ['n', 'g', 5], ['k', 'g', 1], ['n', 'n', 7], ['n', 'k', 1], ['k', 'n', 1], ['k', 'k', 1]]
       };
 
-      var COUPLE_TURNS = {
-        easy: { 4: 7, 5: 11 },
-        normal: { 4: 6, 5: 9 },
-        hard: { 4: 5, 5: 7 }
-      };
+      var CAPTAIN_URL = 'https://codewordparty.com/c';
+      var TEAM_CODES = { red: 'r', blue: 'b', neutral: 'n', black: 'k' };
 
       var MAX_COUNT = 60;
       var params = new URLSearchParams(location.search);
@@ -624,9 +632,8 @@
         mode: params.get('mode') === 'couple' ? 'couple' : 'teams',
         size: params.get('size') === '4' ? 4 : 5,
         count: clampCount(parseInt(params.get('count'), 10) || 6),
-        words: params.get('words') === 'en' || params.get('words') === 'ru' ? params.get('words') : pageLanguage,
         lang: pageLanguage,
-        difficulty: Object.prototype.hasOwnProperty.call(COUPLE_TURNS, params.get('difficulty')) ? params.get('difficulty') : 'normal'
+        key: params.get('key') === 'qr' ? 'qr' : 'sheet'
       };
 
       var deals = [];
@@ -715,7 +722,6 @@
             '</div>';
         }
         return '<div class="tracker">' +
-          '<div class="tracker-group"><span class="tracker-label">' + text.turns + '</span>' + boxes(COUPLE_TURNS[state.difficulty][state.size], 'box-round', true) + '</div>' +
           '<div class="tracker-group"><span class="tracker-label">' + text.agents + '</span>' + boxes(coupleAgentsCount(), 'box-green') + '</div>' +
           '</div>';
       }
@@ -731,7 +737,7 @@
           var composition = TEAMS_COMPOSITION[state.size];
           return '<p class="rules">' + text.teamsRules(composition.red, composition.blue) + '</p>';
         }
-        return '<p class="rules">' + text.coupleRules(coupleAgentsCount(), COUPLE_TURNS[state.difficulty][state.size]) + '</p>';
+        return '<p class="rules">' + text.coupleRules(coupleAgentsCount()) + '</p>';
       }
 
       function renderLinks(text) {
@@ -768,7 +774,47 @@
         return '<span><i class="' + className + '">' + symbol + '</i>' + label + '</span>';
       }
 
+      function wordOf(wordIndex) {
+        return window.PRINT_WORDS[wordIndex][state.lang === 'ru' ? 0 : 1];
+      }
+
+      function base64Url(value) {
+        return btoa(unescape(encodeURIComponent(value))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function captainLink(deal, player) {
+        var codes = deal.keys.map(function (type) { return player === undefined ? TEAM_CODES[type] : type[player]; }).join('');
+        var payload = base64Url(codes + '|' + deal.wordIndexes.map(wordOf).join('|'));
+        return CAPTAIN_URL + '#' + (player === undefined ? 'g=' + payload : 'd=' + payload + '&p=' + (player + 1)) + '&loc=' + state.lang;
+      }
+
+      function qrSvg(url) {
+        var code = qrcode(0, 'L');
+        code.addData(url, 'Byte');
+        code.make();
+        return code.createSvgTag({ cellSize: 1, margin: 0, scalable: true });
+      }
+
+      function renderQr(url, title, caption, number, text) {
+        return '<div class="key key-qr">' +
+          '<div class="qr">' + qrSvg(url) + '</div>' +
+          '<div class="key-info"><strong>' + title + '</strong>' + text.board + ' № ' + number + '<span class="qr-caption">' + caption + '</span></div>' +
+          '</div>';
+      }
+
+      function renderQrKeys(deal, number, text) {
+        if (state.mode === 'teams') {
+          return '<div class="keys">' + renderQr(captainLink(deal), text.captainKey, text.qrTeams, number, text) + '</div>';
+        }
+        return '<div class="keys">' +
+          [0, 1].map(function (player) {
+            return renderQr(captainLink(deal, player), text.playerKey(player + 1), text.qrCouple(player + 1), number, text);
+          }).join('') +
+          '</div>';
+      }
+
       function renderKeys(deal, number, text) {
+        if (state.key === 'qr') return renderQrKeys(deal, number, text);
         if (state.mode === 'teams') {
           var teamsLegend = '<div class="key-legend">' +
             '<span>' + text.startsRed + '</span>' +
@@ -796,7 +842,7 @@
         var number = index + 1;
         var rowHeight = state.size === 5 ? 24 : 30;
         var cards = deal.wordIndexes.map(function (wordIndex) {
-          var word = window.PRINT_WORDS[wordIndex][state.words === 'ru' ? 0 : 1];
+          var word = wordOf(wordIndex);
           return '<div class="card" style="font-size:' + wordFontSize(word) + 'mm">' + escapeHtml(word) + '</div>';
         }).join('');
         return '<section class="sheet">' +
@@ -826,6 +872,7 @@
             button.setAttribute('aria-pressed', String(button.value === String(state[option])));
           });
         });
+        if (state.key === 'qr') document.querySelector('[data-text="hint"]').textContent = text.hintQr;
         document.getElementById('count').value = state.count;
         document.getElementById('summary').textContent = text.summary(state.count);
         document.getElementById('sheets').innerHTML = deals.map(function (deal, index) { return renderSheet(deal, index, text); }).join('');
@@ -855,7 +902,7 @@
       }
 
       function saveToUrl() {
-        var query = new URLSearchParams({ mode: state.mode, size: state.size, count: state.count, words: state.words, lang: state.lang, difficulty: state.difficulty });
+        var query = new URLSearchParams({ mode: state.mode, size: state.size, count: state.count, lang: state.lang, key: state.key });
         try { history.replaceState(null, '', '?' + query.toString()); } catch (error) {}
       }
 
@@ -884,7 +931,7 @@
       document.getElementById('count').addEventListener('change', function (event) { setCount(parseInt(event.target.value, 10) || 1); });
       document.getElementById('redeal').addEventListener('click', function () { dealAll(); render(); });
       document.getElementById('print').addEventListener('click', function () {
-        gtag('event', 'print_boards', { mode: state.mode, board_size: state.size, boards_count: state.count, words_language: state.words, difficulty: state.mode === 'couple' ? state.difficulty : 'none' });
+        gtag('event', 'print_boards', { mode: state.mode, board_size: state.size, boards_count: state.count, language: state.lang, key: state.key });
         window.print();
       });
       window.addEventListener('resize', fitSheets);
