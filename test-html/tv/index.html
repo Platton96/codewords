@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#171021">
+<meta name="robots" content="noindex">
+<title>Кодовые слова — тест TV</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;900&family=Unbounded:wght@700;900&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#171021;color:#F4EEF7;font-family:'Golos Text',sans-serif;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;outline:0}
+svg{display:block}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+.amb{position:absolute;left:0;top:0;right:0;bottom:0;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.amb.red{background:radial-gradient(ellipse 120% 70% at 50% 0%,rgba(212,72,63,.161) 0%,rgba(212,72,63,.051) 55%,rgba(212,72,63,0) 85%)}
+.amb.blue{background:radial-gradient(ellipse 120% 70% at 50% 0%,rgba(63,126,212,.18) 0%,rgba(63,126,212,.051) 55%,rgba(63,126,212,0) 85%)}
+.amb.on{opacity:1}
+.layout{position:absolute;left:0;top:0;right:0;bottom:0;padding:54px 96px;display:flex;flex-direction:column}
+.header{height:108px;flex:none;display:flex;align-items:center;margin-bottom:60px}
+.status{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;margin:0 32px}
+.main{flex:1;min-height:0;display:flex}
+
+.btv{position:relative;height:88px;padding:0 36px;border-radius:20px;border:2px solid rgba(255,255,255,.161);background-color:rgba(255,255,255,0);
+  color:rgba(255,255,255,.722);font-family:'Golos Text',sans-serif;font-weight:600;font-size:28px;line-height:1.2;white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;
+  transition:background-color .16s,border-color .16s,color .16s,transform .18s cubic-bezier(.3,.7,.4,1)}
+.btv svg{width:32px;height:32px;fill:currentColor;flex:none}
+.btv svg+span{margin-left:14px}
+.btv.icon-only{width:88px;padding:0}
+.btv.icon-only svg{width:38px;height:38px}
+.btv.accent{background-color:rgba(227,178,60,.161);border-color:#E3B23C;color:#E3B23C;font-weight:900}
+.btv.red{background-color:#D4483F;border-color:#D4483F;color:#F4EEF7}
+.btv.blue{background-color:#3F7ED4;border-color:#3F7ED4;color:#F4EEF7}
+.btv.focused{transform:translateY(-6px) scale(1.05);border-color:#E3B23C;color:#F4EEF7;z-index:2}
+.btv.focused:not(.red):not(.blue){background-color:rgba(227,178,60,.22)}
+.ring:before{content:"";position:absolute;left:-2px;top:-2px;right:-2px;bottom:-2px;border-radius:inherit;pointer-events:none;opacity:0;
+  box-shadow:0 0 0 5px #E3B23C,0 0 0 16px rgba(227,178,60,.18),0 28px 65.6px rgba(0,0,0,.6);transition:opacity .18s cubic-bezier(.3,.7,.4,1)}
+.focused.ring:before{opacity:1}
+
+.scoreboard{position:relative;display:flex;align-items:center}
+.vs{margin:0 44px;font-family:'Unbounded',sans-serif;font-weight:900;font-size:46px;letter-spacing:-1px;color:#E3B23C;text-shadow:0 3px 0 #A9812A}
+.chip-outer{transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .4s ease;transform:scale(.88);opacity:.75}
+.chip-outer.active{transform:scale(1.14);opacity:1}
+.chip{display:flex;align-items:center;padding:10px 32px 10px 22px;border-radius:26px;border:3px solid;transition:border-color .4s ease,box-shadow .4s ease}
+.chip.red{background:rgba(212,72,63,.141);border-color:rgba(212,72,63,.349);box-shadow:0 0 0 8px rgba(212,72,63,0),0 14px 51.8px rgba(212,72,63,0)}
+.chip.blue{background:rgba(63,126,212,.141);border-color:rgba(63,126,212,.349);box-shadow:0 0 0 8px rgba(63,126,212,0),0 14px 51.8px rgba(63,126,212,0)}
+.active .chip.red{border-color:#F08A82;box-shadow:0 0 0 8px rgba(212,72,63,.2),0 14px 51.8px rgba(212,72,63,.251)}
+.active .chip.blue{border-color:#8FB8EF;box-shadow:0 0 0 8px rgba(63,126,212,.2),0 14px 51.8px rgba(63,126,212,.251)}
+.stack{position:relative;width:58px;height:62px;flex:none;margin-right:20px}
+.mini{position:absolute;width:37px;height:50px;border-radius:6px}
+.mini.back{left:3px;top:9px;opacity:.45;transform:rotate(-10deg)}
+.mini.front{left:18px;top:4px;transform:rotate(6deg);box-shadow:0 2px 0 rgba(0,0,0,.302)}
+.red .mini{background:#D4483F}.blue .mini{background:#3F7ED4}
+.val{width:68px;text-align:center;font-family:'Unbounded',sans-serif;font-weight:700;font-size:54px;flex:none}
+.red .val{color:#F2B8B3}.blue .val{color:#B3CEF2}
+.bar-track{position:absolute;left:0;bottom:-28px;width:206px;display:flex;justify-content:center;transition:left .5s cubic-bezier(.65,0,.35,1)}
+.bar-track.blue{left:calc(100% - 206px)}
+.bar{width:56px;height:7px;border-radius:3.5px;transition:background-color .5s ease,box-shadow .5s ease}
+.bar-track.red .bar{background:#F08A82;box-shadow:0 0 14.9px #D4483F}
+.bar-track.blue .bar{background:#8FB8EF;box-shadow:0 0 14.9px #3F7ED4}
+
+.grid{flex:1;min-width:0;margin-right:48px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-gap:28px}
+.card{position:relative;border-radius:20px;min-width:0;min-height:0;cursor:pointer;transition:transform .18s cubic-bezier(.3,.7,.4,1)}
+.card.focused{transform:translateY(-10px) scale(1.08);z-index:2}
+.card.ring:before{left:0;top:0;right:0;bottom:0}
+.flip{width:100%;height:100%}
+.face{width:100%;height:100%;padding:16px;border-radius:20px;border:3px solid #C9B995;background:#E8DDC8;box-shadow:0 5px 0 rgba(0,0,0,.349);
+  display:flex;align-items:flex-end;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.plate{width:100%;padding:18px 6px;border-radius:12px;background:rgba(255,255,255,.722);text-align:center;overflow:hidden;transition:background-color .18s ease}
+.word{display:inline-block;white-space:nowrap;font-family:'Unbounded',sans-serif;font-weight:700;font-size:34px;letter-spacing:.4px;color:#231B28;vertical-align:top;transition:color .18s ease}
+.face.up{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.302)}
+.face.up.t-r{background:#D4483F;border-color:#F08A82}
+.face.up.t-b{background:#3F7ED4;border-color:#8FB8EF}
+.face.up.t-n{background:#B3AEA6;border-color:#CFCAC2}
+.face.up.t-k{background:#0D0A10;border-color:#4A4152}
+.face.up.t-r .plate,.face.up.t-b .plate{background:rgba(0,0,0,.278)}
+.face.up.t-n .plate{background:rgba(255,255,255,.18)}
+.face.up.t-k .plate{background:rgba(255,255,255,.078)}
+.face.up.t-r .word,.face.up.t-b .word{color:#F4EEF7}
+.face.up.t-n .word{color:#231B28}
+.face.up.t-k .word{color:#CFC6D6}
+.card.focused .face{border-color:#F4E2B0}
+.card.focused .flip{opacity:1!important}
+
+.aside{width:400px;flex:none;display:flex;flex-direction:column}
+.captains{flex:1;min-height:0;margin-bottom:24px;padding:28px;border-radius:26px;background:rgba(255,255,255,.051);border:1px solid rgba(255,255,255,.102);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cap-title{font-weight:500;font-size:20px;letter-spacing:5px;color:rgba(255,255,255,.62)}
+.qr{margin:22px 0;padding:16px;border-radius:18px;background:#E8DDC8;border:3px solid #C9B995;flex:none}
+.qr svg{width:250px;height:250px}
+.cap-hint{font-size:21px;line-height:1.45;color:rgba(244,238,247,.722)}
+.turn-label{font-weight:700;font-size:22px;letter-spacing:4px;text-align:center;margin-bottom:28px;transition:color .25s}
+.turn-label.red{color:#D4483F}.turn-label.blue{color:#3F7ED4}
+.end-turn{width:100%;height:104px;border-radius:22px;letter-spacing:1.5px}
+.remote{display:flex;justify-content:center;align-items:center;margin-top:28px}
+.key{width:40px;height:30px;border-radius:8px;border:2px solid rgba(255,255,255,.239);display:flex;align-items:center;justify-content:center;margin-right:10px;flex:none}
+.key svg{width:22px;height:22px;fill:rgba(244,238,247,.62)}
+.remote span{font-size:18px;color:rgba(244,238,247,.62)}
+.note{padding:22px 24px;border-radius:22px;border:2px solid rgba(255,255,255,.102)}
+.note-title{font-weight:500;font-size:19px;letter-spacing:4px;color:rgba(255,255,255,.62);margin-bottom:10px}
+.note-body{font-size:21px;line-height:1.4;color:rgba(244,238,247,.722)}
+.hidden{display:none!important}
+
+.backdrop{position:absolute;z-index:10;left:0;top:0;right:0;bottom:0;background:rgba(15,10,21,.859);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s ease}
+.backdrop.open{opacity:1}
+.dialog{background:#1F1729;border:1px solid rgba(255,255,255,.102);border-radius:32px;box-shadow:0 40px 93px rgba(0,0,0,.549);transform:translateY(10px);transition:transform .3s ease}
+.backdrop.open .dialog{transform:none}
+.dlg-row{display:flex;width:100%}
+.dlg-row .btv{flex:1;width:0;height:96px;border-radius:22px;font-size:26px;letter-spacing:1px}
+.dlg-row .btv+.btv{margin-left:20px}
+.result{width:960px;padding:64px 64px 56px;display:flex;flex-direction:column;align-items:center}
+.tilted{display:flex;margin-bottom:34px}
+.tilted i{width:76px;height:100px;border-radius:12px}
+.tilted i+i{margin-left:9px}
+.tilted i:nth-child(1){transform:rotate(-8deg)}.tilted i:nth-child(2){transform:rotate(3deg)}.tilted i:nth-child(3){transform:rotate(10deg)}
+.res-kicker{font-weight:500;font-size:20px;letter-spacing:5px;color:rgba(255,255,255,.451)}
+.res-title{margin-top:22px;font-family:'Unbounded',sans-serif;font-weight:900;font-size:72px;letter-spacing:-1px;line-height:1.05;text-align:center}
+.res-reason{margin-top:22px;padding:12px 24px;border-radius:14px;font-size:24px;color:rgba(255,255,255,.62);text-align:center}
+.result .dlg-row{margin-top:42px}
+.result.red-team .res-title{color:#F2B8B3}.result.blue-team .res-title{color:#B3CEF2}
+.result.red-team .res-reason{background:rgba(212,72,63,.122)}.result.blue-team .res-reason{background:rgba(63,126,212,.122)}
+.result.red-team .tilted i{background:#D4483F}.result.blue-team .tilted i{background:#3F7ED4}
+.confirm{width:900px;padding:56px}
+.cf-title{font-family:'Unbounded',sans-serif;font-weight:700;font-size:44px}
+.cf-body{margin-top:24px;font-size:26px;line-height:1.5;color:rgba(244,238,247,.62)}
+.confirm .dlg-row{margin-top:40px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="amb red on" id="ambRed"></div><div class="amb blue" id="ambBlue"></div>
+  <div class="layout" id="mainScope">
+    <div class="header">
+      <button class="btv ring" data-f id="redeal"><svg viewBox="0 0 24 24"><path id="refreshPath" d="M17.65 6.35c-1.63-1.63-3.94-2.57-6.48-2.31-3.67.37-6.69 3.35-7.1 7.02C3.52 15.910 7.27 20 12 20c3.19 0 5.93-1.87 7.21-4.56.32-.67-.16-1.44-.9-1.44-.37 0-.72.2-.88.53-1.13 2.43-3.84 3.97-6.8 3.31-2.22-.49-4.01-2.3-4.48-4.52C5.31 9.44 8.26 6 12 6c1.66 0 3.14.69 4.22 1.78l-1.51 1.51c-.63.63-.19 1.71.7 1.71H19c.55 0 1-.45 1-1V6.41c0-.89-1.08-1.340-1.71-.71l-.64.65z"/></svg><span>Новые слова</span></button>
+      <div class="status">
+        <div class="scoreboard">
+          <div class="chip-outer" id="chipRed"><div><div class="chip red"><div class="stack"><i class="mini back"></i><i class="mini front"></i></div><div class="val" id="redLeft">6</div></div></div></div>
+          <div class="vs">VS</div>
+          <div class="chip-outer" id="chipBlue"><div><div class="chip blue"><div class="stack"><i class="mini back"></i><i class="mini front"></i></div><div class="val" id="blueLeft">5</div></div></div></div>
+          <div class="bar-track red" id="barTrack"><div class="bar"></div></div>
+        </div>
+      </div>
+      <button class="btv ring icon-only" data-f aria-label="Настройки"><svg viewBox="0 0 24 24"><path d="M19.43 12.98c.04-.32.07-.64.07-.98 0-.34-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.09-.16-.26-.25-.44-.25-.06 0-.12.01-.17.03l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.250 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.06-.02-.12-.03-.18-.03-.17 0-.34.09-.43.25l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98 0 .33.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.09.16.26.25.44.25.06 0 .12-.01.17-.03l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.06.02.12.03.18.03.17 0 .34-.09.43-.25l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zm-1.98-1.71c.04.31.05.52.05.73 0 .21-.02.43-.05.73l-.14 1.13.89.7 1.08.84-.7 1.21-1.27-.51-1.04-.42-.9.68c-.43.32-.84.56-1.25.73l-1.06.43-.16 1.13-.2 1.35h-1.4l-.19-1.35-.16-1.13-1.06-.43c-.43-.18-.83-.41-1.23-.71l-.91-.7-1.06.43-1.27.51-.7-1.21 1.08-.84.89-.7-.14-1.13c-.03-.31-.05-.54-.05-.74s.02-.43.05-.73l.14-1.13-.89-.7-1.08-.84.7-1.21 1.27.51 1.04.42.9-.68c.43-.32.84-.56 1.25-.73l1.06-.43.16-1.13.2-1.35h1.39l.19 1.35.16 1.13 1.06.43c.43.18.83.41 1.23.71l.91.7 1.06-.43 1.27-.51.7 1.21-1.07.85-.89.7.14 1.13zM12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg></button>
+    </div>
+    <div class="main">
+      <div class="grid" id="grid"></div>
+      <div class="aside">
+        <div class="captains">
+          <div class="cap-title">КАПИТАНАМ</div>
+          <div class="qr" id="qr"></div>
+          <div class="cap-hint">Отсканируйте телефоном — раскладка откроется в браузере.</div>
+        </div>
+        <div id="turnPanel">
+          <div class="turn-label red" id="turnLabel">ХОД КРАСНЫХ</div>
+          <button class="btv ring accent red end-turn" data-f id="endTurn"><span>ЗАВЕРШИТЬ ХОД</span></button>
+          <div class="remote"><div class="key"><svg viewBox="0 0 24 24"><path d="M8 6.82v10.36c0 .79.87 1.27 1.54.84l8.14-5.18c.62-.39.62-1.29 0-1.69L9.54 5.98C8.87 5.55 8 6.03 8 6.82z"/></svg></div><span>на пульте — то же самое</span></div>
+        </div>
+        <div class="note hidden" id="notePanel">
+          <div class="note-title">ИГРА ОКОНЧЕНА</div>
+          <div class="note-body">Чтобы сыграть ещё, выберите «Новые слова» вверху.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../qr.js"></script>
+<script>
+(function(){
+'use strict';
+var WORDS=[["ЛУНА","MOON"],["БАНК","BANK"],["КОРАБЛЬ","SHIP"],["ИГЛА","NEEDLE"],["МОСТ","BRIDGE"],["ТЕНЬ","SHADOW"],["КЛЮЧ","KEY"],["ОРЁЛ","EAGLE"],["ПОЛЕ","FIELD"],["МАСКА","MASK"],["ЗАМОК","CASTLE"],["ПЕРО","FEATHER"],["ВОЛНА","WAVE"],["ДРАКОН","DRAGON"],["СЕТЬ","NET"],["УГОЛЬ","COAL"],["КОМПАС","COMPASS"],["ЗЕРКАЛО","MIRROR"],["ЛЁД","ICE"],["ТРУБА","PIPE"],["КРОТ","MOLE"],["ЯКОРЬ","ANCHOR"],["СВЕЧА","CANDLE"],["ХОЛСТ","CANVAS"],["ГРОМ","THUNDER"],["ПАРУС","SAIL"],["КОЛЬЦО","RING"],["МЕЛЬНИЦА","MILL"],["СОЛЬ","SALT"],["ПАУК","SPIDER"],["ГОРН","BUGLE"],["КАРТА","MAP"],["ЛИСТ","LEAF"],["ТУМАН","FOG"],["КОРЕНЬ","ROOT"],["СТРЕЛА","ARROW"],["ЧАСЫ","CLOCK"],["ПЕЧАТЬ","SEAL"],["ОКНО","WINDOW"],["СЛЕД","TRACK"],["БАШНЯ","TOWER"],["ВЕТЕР","WIND"],["ГНЕЗДО","NEST"],["ДВЕРЬ","DOOR"],["ЖЕЛЕЗО","IRON"],["ЗВЕЗДА","STAR"],["КАМЕНЬ","STONE"],["КОСТЁР","BONFIRE"],["ЛАМПА","LAMP"],["МЕДВЕДЬ","BEAR"],["НИТЬ","THREAD"],["ОБЛАКО","CLOUD"],["ОСТРОВ","ISLAND"],["ПЕСОК","SAND"],["ПОЕЗД","TRAIN"],["РЕКА","RIVER"],["РЫБА","FISH"],["САД","GARDEN"],["СКАЛА","CLIFF"],["СНЕГ","SNOW"],["СТЕКЛО","GLASS"],["СТОЛ","TABLE"],["СУНДУК","CHEST"],["ТРОПА","PATH"],["УЗЕЛ","KNOT"],["ФАКЕЛ","TORCH"],["ХВОСТ","TAIL"],["ЦЕПЬ","CHAIN"],["ЧАША","BOWL"],["ШАХТА","MINE"],["ЩИТ","SHIELD"],["ЭХО","ECHO"],["ЯБЛОКО","APPLE"],["ЯЩИК","BOX"],["МОЛОТ","HAMMER"],["ПИСЬМО","LETTER"],["ПОРТ","PORT"],["РАКЕТА","ROCKET"],["СЕРДЦЕ","HEART"],["ТЕАТР","THEATER"],["ТРЕУГОЛЬНИК","TRIANGLE"],["ПИСТОЛЕТ","PISTOL"],["БИРЖА","EXCHANGE"],["ЕДИНОРОГ","UNICORN"],["ОСЬМИНОГ","OCTOPUS"],["ЖИЛА","VEIN"],["ПРАВО","RIGHT"],["РАКОВИНА","SHELL"],["ДЕКРЕТ","DECREE"],["ГРЕЦИЯ","GREECE"],["ВИД","VIEW"],["САНТЕХНИКА","PLUMBING"],["ЗАЯЦ","HARE"],["СТАДИОН","STADIUM"],["РАК","CANCER"],["ДЕНЬ","DAY"],["БУМАГА","PAPER"],["КЕНТАВР","CENTAUR"],["ДУМА","DUMA"],["СОЛДАТ","SOLDIER"],["ВИРУС","VIRUS"],["ПРЕДПРИНИМАТЕЛЬ","ENTREPRENEUR"],["БЛОК","BLOCK"],["ПРИВОД","DRIVE"],["ЛОНДОН","LONDON"],["РУБАШКА","SHIRT"],["ШАР","BALLOON"],["ПОВАР","COOK"],["ТЕЛЕСКОП","TELESCOPE"],["ИНСТИТУТ","INSTITUTE"],["САТУРН","SATURN"],["ТРАВА","GRASS"],["МОСКВА","MOSCOW"],["ФИГА","FIG"],["ПОБЕГ","ESCAPE"],["ИНДИЯ","INDIA"],["МЕСТО","PLACE"],["ПИНГВИН","PENGUIN"],["МУШКА","FLY"],["БИЛЕТ","TICKET"],["МЫШЬ","MOUSE"],["ФОРМА","FORM"],["ГРУША","PEAR"],["ЛИЦО","FACE"],["КОЛОННА","COLUMN"],["РОК","ROCK"],["ЛИПА","LINDEN"],["КАБИНЕТ","OFFICE"],["ЗЕБРА","ZEBRA"],["БАЗА","BASE"],["СТУЛ","CHAIR"],["КАДР","FRAME"],["БОЧКА","BARREL"],["ПОСОЛЬСТВО","EMBASSY"],["БОКС","BOXING"],["ПОДЪЁМ","RISE"],["ВОЖДЬ","CHIEF"],["ГЛАЗ","EYE"],["МЕКСИКА","MEXICO"],["СТВОЛ","TRUNK"],["КАША","PORRIDGE"],["ДЫРА","HOLE"],["КРОШКА","CRUMB"],["ЁРШ","RUFFE"],["БЕРЛИН","BERLIN"],["ТУБА","TUBA"],["ЮПИТЕР","JUPITER"],["ДЕСНА","GUM"],["БОРТ","BOARD"],["ПУШКИН","PUSHKIN"],["КЕТЧУП","KETCHUP"],["ПРОСПЕКТ","AVENUE"],["КИСТЬ","BRUSH"],["ШПАГАТ","TWINE"],["БОЕВИК","ACTION"],["РЫСЬ","LYNX"],["МАССА","MASS"],["СТАН","CAMP"],["АЦТЕК","AZTEC"],["ПРИБОР","DEVICE"],["ПОЧКА","KIDNEY"],["СТАНОК","LATHE"],["РАЗВОРОТ","U-TURN"],["ПРИЗРАК","GHOST"],["ПЛАТЬЕ","DRESS"],["МАСЛО","BUTTER"],["ОПЕРА","OPERA"],["ГВОЗДЬ","NAIL"],["АФРИКА","AFRICA"],["ТАНЕЦ","DANCE"],["ВОЙНА","WAR"],["СУДЬБА","FATE"],["ЦЕРКОВЬ","CHURCH"],["ФОКУС","TRICK"],["КИТ","WHALE"],["ЯЗЫК","TONGUE"],["ГАЗ","GAS"],["ТОЧКА","POINT"],["УТКОНОС","PLATYPUS"],["КРЕСТ","CROSS"],["ПАЧКА","PACK"],["ОБРАЗ","IMAGE"],["МОРОЖЕНОЕ","ICE CREAM"],["ЗЕМЛЯ","EARTH"],["КЕНГУРУ","KANGAROO"],["КОРОЛЕВА","QUEEN"],["ШОКОЛАД","CHOCOLATE"],["ЭЛЬФ","ELF"],["МОРКОВЬ","CARROT"],["СОБАКА","DOG"],["ЯД","POISON"],["НАРЯД","OUTFIT"],["БАБОЧКА","BUTTERFLY"],["БУТЫЛКА","BOTTLE"],["КОЛОДА","DECK"],["АГЕНТ","AGENT"],["СТЕНА","WALL"],["НОРКА","MINK"],["ГРАНАТ","POMEGRANATE"],["АНТАРКТИДА","ANTARCTICA"],["ШТАТ","STATE"],["УРАЛ","URALS"],["КИТАЙ","CHINA"],["КАРАУЛ","GUARD"],["ОВСЯНКА","OATMEAL"],["ВЕК","CENTURY"],["ВАГОН","WAGON"],["АВСТРАЛИЯ","AUSTRALIA"],["ЭФИР","ETHER"],["ВЗГЛЯД","GLANCE"],["АВТОМАТ","MACHINE"],["ПОКРОВ","COVER"],["ЗНАК","SIGN"],["САЛЮТ","FIREWORKS"],["ССЫЛКА","LINK"],["БЫК","BULL"],["ПАРАШЮТ","PARACHUTE"],["КОНТРАБАНДИСТ","SMUGGLER"],["ЗАНОЗА","SPLINTER"],["СНАРЯД","PROJECTILE"],["ОБРАЗОВАНИЕ","EDUCATION"],["ПАРА","PAIR"],["СКАТ","STINGRAY"],["ПРОКАЗА","PRANK"],["ПЕРЧАТКА","GLOVE"],["АЛЬПЫ","ALPS"],["НОТА","NOTE"],["ОБЛАСТЬ","REGION"],["ВЕРФЬ","SHIPYARD"],["ПОЛ","FLOOR"],["ПРОКАТ","RENTAL"],["КОШКА","CAT"],["УДЕЛ","LOT"],["КОКЕТКА","FLIRT"],["ВЫСОТА","HEIGHT"],["РАСТВОР","SOLUTION"],["КАРЛИК","DWARF"],["ОПЕРАЦИЯ","OPERATION"],["ПИРАМИДА","PYRAMID"],["ТАКСА","DACHSHUND"],["СУПЕРГЕРОЙ","SUPERHERO"],["АДВОКАТ","LAWYER"],["ЧАСТИЦА","PARTICLE"],["СИЛА","FORCE"],["ПЛЯЖ","BEACH"],["ЧЕРВЬ","WORM"],["КОНЦЕРТ","CONCERT"],["ПРОВОДНИК","CONDUCTOR"],["УТКА","DUCK"],["ПОТОК","STREAM"],["ПОДКОВА","HORSESHOE"],["РОБОТ","ROBOT"],["ХЛОПОК","COTTON"],["УЧЁНЫЙ","SCIENTIST"],["КЛЕТКА","CAGE"],["КРАЙ","EDGE"],["ПАЛАТА","WARD"],["БЕРМУДЫ","BERMUDA"],["ПАЛОЧКА","WAND"],["РИМ","ROME"],["ЖУК","BEETLE"],["РЕЙД","RAID"],["БАР","BAR"],["КОРОЛЬ","KING"],["УЧИТЕЛЬ","TEACHER"],["ПАНЕЛЬ","PANEL"],["МИЛЛИОНЕР","MILLIONAIRE"],["РОГ","HORN"],["ВЕРТОЛЁТ","HELICOPTER"],["ПРЕДЛОЖЕНИЕ","OFFER"],["ЛАМА","LLAMA"],["НАЛЁТ","ATTACK"],["ПЛОЩАДЬ","SQUARE"],["АЛЬБОМ","ALBUM"],["СМЕРТЬ","DEATH"],["ЖУРАВЛЬ","CRANE"],["ГАЛОП","GALLOP"],["ДИСК","DISK"],["ВРЕМЯ","TIME"],["ВОДОЛАЗ","DIVER"],["ТОКИО","TOKYO"],["СТУПЕНЬ","STEP"],["ПИРАТ","PIRATE"],["УДАРНИК","DRUMMER"],["СОВЕТ","COUNCIL"],["ГОЛЛИВУД","HOLLYWOOD"],["ПАДЕНИЕ","FALL"],["КОЛ","STAKE"],["КАВАЛЕР","GENTLEMAN"],["КОСТЬ","BONE"],["КРОЛИК","RABBIT"],["РАЗВОД","DIVORCE"],["КОСЯК","BLUNDER"],["РЫЦАРЬ","KNIGHT"],["ЯСЛИ","NURSERY"],["ЛАД","FRET"],["ЭКРАН","SCREEN"],["БАНЯ","BATHHOUSE"],["НЕБОСКРЁБ","SKYSCRAPER"],["ВЕДЬМА","WITCH"],["ЗАПАД","WEST"],["РУКАВ","SLEEVE"],["ГЕРМАНИЯ","GERMANY"],["ПАССАЖ","PASSAGE"],["ЗУБ","TOOTH"],["ПЕКИН","BEIJING"],["БАТАРЕЯ","BATTERY"],["НОМЕР","NUMBER"],["ПАЛЕЦ","FINGER"],["ЦЕНТР","CENTER"],["БОМБА","BOMB"],["ЛАСКА","WEASEL"],["АНГЛИЯ","ENGLAND"],["ВЕС","WEIGHT"],["КОСА","BRAID"],["ШПИОН","SPY"],["ПОЯС","BELT"],["ЖИЗНЬ","LIFE"],["БРАК","MARRIAGE"],["ЛИНИЯ","LINE"],["ДОКТОР","DOCTOR"],["ВОЗДУХ","AIR"],["ЛАЗЕР","LASER"],["ШУБА","FUR COAT"],["ПОЛИС","POLICY"],["ЗАПАХ","SMELL"],["АНГЕЛ","ANGEL"],["БРЕВНО","LOG"],["КОРОНА","CROWN"],["БАССЕЙН","POOL"],["МЕЛОЧЬ","TRIFLE"],["ДУХ","SPIRIT"],["РОД","KIN"],["ПРОБКА","CORK"],["ДРОБЬ","FRACTION"],["ПРИШЕЛЕЦ","ALIEN"],["НЬЮ-ЙОРК","NEW YORK"],["УРНА","URN"],["ГЕНИЙ","GENIUS"],["СТРОЙ","FORMATION"],["ЗОНА","ZONE"],["ТАРЕЛКА","PLATE"],["КОНЁК","SKATE"],["АЗИЯ","ASIA"],["ВОДА","WATER"],["ПЛАТА","FEE"],["ЛЕЙКА","WATERING CAN"],["БОЛЕЗНЬ","DISEASE"],["ПОЛИЦИЯ","POLICE"],["ЛУЧ","RAY"],["МАШИНА","CAR"],["АТЛАНТИДА","ATLANTIS"],["ПЕРЕМЕНА","CHANGE"],["СТОПА","FOOT"],["АКТ","ACT"],["СЕКРЕТ","SECRET"],["ГИГАНТ","GIANT"],["ДАМА","LADY"],["АППАРАТ","APPARATUS"],["БАЙКАЛ","BAIKAL"],["ОГОНЬ","FIRE"],["ТЕЧЕНИЕ","CURRENT"],["КОМАНДА","TEAM"],["МОТИВ","MOTIVE"],["ЛИМУЗИН","LIMOUSINE"],["ВАЛ","SHAFT"],["МИКРОСКОП","MICROSCOPE"],["ЛУК","ONION"],["ПУТЬ","WAY"],["ТУР","TOUR"],["ТИТАН","TITAN"],["СПУТНИК","SATELLITE"],["БОТИНОК","BOOT"],["СТОЙКА","COUNTER"],["ГОРЛО","THROAT"],["ЕВРОПА","EUROPE"],["ВИЛКА","FORK"],["ЛОЖЕ","BED"],["ЕГИПЕТ","EGYPT"],["БОРОВ","HOG"],["АМФИБИЯ","AMPHIBIAN"],["КАЗИНО","CASINO"],["ДЯТЕЛ","WOODPECKER"],["СЕКЦИЯ","SECTION"],["ГРИФ","VULTURE"],["ОБРЕЗ","SAWN-OFF"],["ВЕНЕЦ","WREATH"],["КАМЕРА","CAMERA"],["ОЛИМП","OLYMPUS"],["КРУГ","CIRCLE"],["СТРУНА","STRING"],["КРАН","TAP"],["ПАРТИЯ","PARTY"],["СВЕТ","LIGHT"],["ПРОФИЛЬ","PROFILE"],["ОБЛОМ","BUMMER"],["АМЕРИКА","AMERICA"],["НОЖ","KNIFE"],["ПОМЁТ","LITTER"],["ИГРА","GAME"],["КОРА","BARK"],["ПРИНЦЕССА","PRINCESS"],["БОЛЬНИЦА","HOSPITAL"],["НЯНЯ","NANNY"],["НИНДЗЯ","NINJA"],["СОСТАВ","COMPOSITION"],["МЁД","HONEY"],["ОТЕЛЬ","HOTEL"],["КРЫЛО","WING"],["БЕРЁЗА","BIRCH"],["ФАЛАНГА","PHALANX"],["МИР","WORLD"],["КУРС","COURSE"],["ОРГАН","ORGAN"],["ПАРК","PARK"],["ИКРА","CAVIAR"],["ГОЛОВА","HEAD"],["ЛЕС","FOREST"],["ПИЛОТ","PILOT"],["ЗОЛОТО","GOLD"],["КИВИ","KIWI"],["МАТ","CHECKMATE"],["ЛОШАДЬ","HORSE"],["ВОР","THIEF"],["РУЛЕТКА","ROULETTE"],["ДИНОЗАВР","DINOSAUR"],["ФЛЕЙТА","FLUTE"],["ЛЕВ","LION"],["НОЧЬ","NIGHT"],["МЕХАНИЗМ","MECHANISM"],["ПЕРЕВОД","TRANSLATION"],["СНЕГОВИК","SNOWMAN"],["БЛИН","PANCAKE"],["ПОРОДА","BREED"],["БАРЬЕР","BARRIER"],["КУЛАК","FIST"],["КАНАЛ","CANAL"],["ГРЕБЕНЬ","COMB"],["СВИДЕТЕЛЬ","WITNESS"],["ЗАЛОГ","DEPOSIT"]];
+var COMPOSITION=[['r',6],['b',5],['n',4],['k',1]];
+var OTHER={red:'blue',blue:'red'};
+var CODE={red:'r',blue:'b'};
+var stage=document.getElementById('stage');
+var gridEl=document.getElementById('grid');
+function $(id){return document.getElementById(id)}
+
+function fitStage(){
+  var w=window.innerWidth,h=window.innerHeight,s=Math.min(w/1920,h/1080);
+  stage.style.transform='translate('+((w-1920*s)/2)+'px,'+((h-1080*s)/2)+'px) scale('+s+')';
+}
+fitStage();
+window.addEventListener('resize',fitStage);
+
+function bezier(x1,y1,x2,y2){
+  function a(p1,p2){return 1-3*p2+3*p1}function b(p1,p2){return 3*p2-6*p1}function c(p1){return 3*p1}
+  function calc(t,p1,p2){return((a(p1,p2)*t+b(p1,p2))*t+c(p1))*t}
+  function slope(t,p1,p2){return 3*a(p1,p2)*t*t+2*b(p1,p2)*t+c(p1)}
+  return function(x){
+    if(x<=0)return 0;if(x>=1)return 1;
+    var t=x;
+    for(var i=0;i<8;i++){var s=slope(t,x1,x2);if(Math.abs(s)<1e-6)break;t-=(calc(t,x1,x2)-x)/s}
+    return calc(t,y1,y2);
+  };
+}
+var flipCurve=bezier(0.3,0.7,0.4,1);
+function keyframesAt(values,t){
+  var weights=[0.55,0.25,0.2],start=0;
+  for(var i=0;i<3;i++){
+    var end=start+weights[i];
+    if(t<=end||i===2){var local=(t-start)/weights[i];return values[i]+(values[i+1]-values[i])*flipCurve(Math.max(0,Math.min(1,local)))}
+    start=end;
+  }
+}
+var FLIP_FRAMES=(function(){
+  var frames=[];
+  for(var i=0;i<=40;i++){
+    var t=i/40,rot=keyframesAt([90,-10,4,0],t),sc=keyframesAt([0.94,1.05,0.99,1],t);
+    frames.push({offset:t,transform:'scale('+(sc*Math.cos(rot*Math.PI/180)).toFixed(4)+','+sc.toFixed(4)+')'});
+  }
+  return frames;
+})();
+var DIM_FRAMES=[{offset:0,opacity:1},{offset:0.6,opacity:1,easing:'ease'},{offset:1,opacity:0.72}];
+
+var state,cards=[];
+function shuffled(list){var a=list.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function deal(){
+  var entries=shuffled(WORDS),types=[];
+  COMPOSITION.forEach(function(c){for(var i=0;i<c[1];i++)types.push(c[0])});
+  types=shuffled(types);
+  var words=[];for(var i=0;i<16;i++)words.push({value:entries[i][0],type:types[i]});
+  state={words:words,revealed:{},revealedCount:0,exposed:false,turn:'red',turnReveals:0,result:null};
+}
+function wordsLeft(team){var n=0;for(var i=0;i<16;i++)if(state.words[i].type===CODE[team]&&!state.revealed[i])n++;return n}
+
+function captainLink(){
+  var codes=state.words.map(function(w){return w.type}).join('');
+  var values=state.words.map(function(w){return w.value}).join('|');
+  var bytes=new TextEncoder().encode(codes+'|'+values),bin='';
+  for(var i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return 'https://codewordparty.com/c#g='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')+'&loc=ru';
+}
+function qrSvg(text){
+  var qr=qrcode(0,'L');qr.addData(text,'Byte');qr.make();
+  var n=qr.getModuleCount(),d='';
+  for(var r=0;r<n;r++)for(var c=0;c<n;c++){
+    if(!qr.isDark(r,c))continue;
+    var s=c;while(c+1<n&&qr.isDark(r,c+1))c++;
+    d+='M'+s+' '+r+'h'+(c-s+1)+'v1h-'+(c-s+1)+'z';
+  }
+  return '<svg viewBox="0 0 '+n+' '+n+'"><path fill="#17111B" d="'+d+'"/></svg>';
+}
+
+var audio={ctx:null,buffers:{},raw:{}};
+['hit','miss','black_word','victory'].forEach(function(name){
+  if(!window.fetch)return;
+  fetch('../'+name+'.wav').then(function(r){return r.arrayBuffer()}).then(function(b){audio.raw[name]=b;decode(name)}).catch(function(){});
+});
+function decode(name){
+  if(!audio.ctx||!audio.raw[name]||audio.buffers[name])return;
+  var raw=audio.raw[name];audio.raw[name]=null;
+  try{audio.ctx.decodeAudioData(raw,function(buf){audio.buffers[name]=buf},function(){})}catch(e){}
+}
+function unlockAudio(){
+  try{
+    if(audio.ctx){if(audio.ctx.state==='suspended')audio.ctx.resume();return}
+    var Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    audio.ctx=new Ctx();Object.keys(audio.raw).forEach(decode);
+  }catch(e){}
+}
+function play(name){
+  try{var buf=audio.buffers[name];if(audio.ctx&&buf){var src=audio.ctx.createBufferSource();src.buffer=buf;src.connect(audio.ctx.destination);src.start(0)}}catch(e){}
+}
+
+var scopes=[];
+function currentScope(){return scopes.length?scopes[scopes.length-1]:mainScope}
+var mainScope={root:$('mainScope'),focused:null,last:null};
+function focusables(scope){
+  var list=scope.root.querySelectorAll('[data-f]'),out=[];
+  for(var i=0;i<list.length;i++)if(list[i].offsetParent!==null)out.push(list[i]);
+  return out;
+}
+function setFocus(el,scope){
+  scope=scope||currentScope();
+  if(scope.focused===el)return;
+  if(scope.focused)scope.focused.classList.remove('focused');
+  scope.focused=el;
+  if(el)el.classList.add('focused');
+  onFocusChanged();
+}
+function rectOf(el){
+  var r=el.getBoundingClientRect(),cs=el.style.transform;
+  return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,cx:(r.left+r.right)/2,cy:(r.top+r.bottom)/2};
+}
+function untransformedRect(el){
+  var prev=el.style.transition;el.style.transition='none';el.classList.remove('focused');
+  var r=rectOf(el);el.classList.add('focused');el.offsetWidth;el.style.transition=prev;return r;
+}
+var OPPOSITE={left:'right',right:'left',up:'down',down:'up'};
+function move(direction){
+  var scope=currentScope(),current=scope.focused,items=focusables(scope);
+  if(!current||items.indexOf(current)<0){setFocus(items[0]||null,scope);return}
+  var last=scope.last;
+  if(last&&last.direction===OPPOSITE[direction]&&last.origin!==current&&items.indexOf(last.origin)>=0){
+    scope.last={origin:current,direction:direction};setFocus(last.origin,scope);return;
+  }
+  var target=null;
+  if(direction==='right'&&current.classList.contains('card')){
+    var index=cards.map(function(c){return c.el}).indexOf(current);
+    if(index%4===3){var end=$('endTurn');if(items.indexOf(end)>=0)target=end}
+  }
+  if(!target)target=nearest(current,items,direction);
+  if(target){scope.last={origin:current,direction:direction};setFocus(target,scope)}
+}
+function nearest(current,items,direction){
+  var c=untransformedRect(current),vertical=direction==='up'||direction==='down',best=null,bestScore=null,inBand=false;
+  items.forEach(function(el){
+    if(el===current)return;
+    var r=el===current?c:(el.classList.contains('focused')?untransformedRect(el):rectOf(el));
+    var ok=direction==='up'?r.cy<=c.top:direction==='down'?r.cy>=c.bottom:direction==='left'?r.cx<=c.left:r.cx>=c.right;
+    if(!ok)return;
+    var band=vertical?(r.left<c.right&&r.right>c.left):(r.top<c.bottom&&r.bottom>c.top);
+    var axis=direction==='up'?c.top-r.bottom:direction==='down'?r.top-c.bottom:direction==='left'?c.left-r.right:r.left-c.right;
+    var cross=vertical?Math.abs(r.cx-c.cx):Math.abs(r.cy-c.cy);
+    var score=band?[0,axis,cross]:[1,Math.sqrt(Math.pow(r.cx-c.cx,2)+Math.pow(r.cy-c.cy,2)),0];
+    if(!bestScore||score[0]<bestScore[0]||(score[0]===bestScore[0]&&(score[1]<bestScore[1]-0.5||(Math.abs(score[1]-bestScore[1])<=0.5&&score[2]<bestScore[2])))){best=el;bestScore=score}
+  });
+  return best;
+}
+function onFocusChanged(){
+  for(var i=0;i<cards.length;i++)applyDim(cards[i]);
+}
+
+function buildGrid(){
+  var html='';
+  for(var i=0;i<16;i++)html+='<div class="card ring" data-f><div class="flip"><div class="face"><div class="plate"><span class="word"></span></div></div></div></div>';
+  gridEl.innerHTML=html;
+  for(var j=0;j<16;j++){
+    var el=gridEl.children[j];
+    cards.push({el:el,flip:el.firstChild,face:el.firstChild.firstChild,plate:el.firstChild.firstChild.firstChild,word:el.firstChild.firstChild.firstChild.firstChild,up:false,dim:false,anim:null});
+    (function(index){activators.set(el,function(){tapCard(index)})})(j);
+  }
+}
+function applyDim(card){
+  card.flip.style.opacity=card.dim&&!card.el.classList.contains('focused')?'0.72':'';
+}
+function fitWords(){
+  var i;for(i=0;i<16;i++)cards[i].word.style.fontSize='';
+  var widths=[],avail=[];
+  for(i=0;i<16;i++){widths.push(cards[i].word.offsetWidth);avail.push(cards[i].plate.clientWidth-12)}
+  for(i=0;i<16;i++)if(widths[i]>avail[i]&&widths[i]>0)cards[i].word.style.fontSize=(34*avail[i]/widths[i])+'px';
+}
+
+var lastActive=null;
+function renderTeam(){
+  var active=state.result?state.result.winner:state.turn;
+  $('ambRed').classList.toggle('on',active==='red');
+  $('ambBlue').classList.toggle('on',active==='blue');
+  ['red','blue'].forEach(function(team){
+    var outer=$(team==='red'?'chipRed':'chipBlue'),isActive=team===active;
+    outer.classList.toggle('active',isActive);
+    if(isActive&&lastActive!==team&&outer.firstChild.animate){
+      outer.firstChild.animate([
+        {offset:0,transform:'scale(0.8)',easing:'cubic-bezier(0.3,1.4,0.5,1)'},
+        {offset:0.6,transform:'scale(1.12)',easing:'cubic-bezier(0.3,1.4,0.5,1)'},
+        {offset:1,transform:'scale(1)'}
+      ],{duration:700});
+    }
+  });
+  lastActive=active;
+  $('barTrack').className='bar-track '+active;
+  $('redLeft').textContent=wordsLeft('red');
+  $('blueLeft').textContent=wordsLeft('blue');
+  $('turnLabel').className='turn-label '+state.turn;
+  $('turnLabel').textContent=state.turn==='red'?'ХОД КРАСНЫХ':'ХОД СИНИХ';
+  var end=$('endTurn');
+  end.classList.toggle('red',state.turn==='red');end.classList.toggle('blue',state.turn==='blue');
+  $('turnPanel').classList.toggle('hidden',!!state.result);
+  $('notePanel').classList.toggle('hidden',!state.result);
+}
+function renderCards(animate){
+  for(var i=0;i<16;i++){
+    var c=cards[i],w=state.words[i],up=state.exposed||!!state.revealed[i],dim=!!state.revealed[i];
+    if(c.word.textContent!==w.value)c.word.textContent=w.value;
+    c.face.className='face t-'+w.type+(up?' up':'');
+    if(c.anim&&!up){c.anim.forEach(function(a){a.cancel()});c.anim=null}
+    if(up&&!c.up&&animate&&c.flip.animate){
+      c.anim=[c.flip.animate(FLIP_FRAMES,{duration:850})];
+      if(dim&&!c.el.classList.contains('focused'))c.anim.push(c.flip.animate(DIM_FRAMES,{duration:850}));
+    }
+    c.up=up;c.dim=dim;applyDim(c);
+  }
+}
+function render(animate){renderTeam();renderCards(animate)}
+
+function tapCard(index){
+  if(state.result||state.revealed[index])return;
+  var type=state.words[index].type,team=state.turn;
+  state.revealed[index]=true;state.revealedCount++;
+  if(type==='k'){state.result={winner:OTHER[team],reason:'black'};play('black_word')}
+  else{
+    var owner=type==='r'?'red':type==='b'?'blue':null;
+    if(owner&&wordsLeft(owner)===0){state.result={winner:owner,reason:'all'};play('victory')}
+    else{
+      var isHit=type===CODE[team];play(isHit?'hit':'miss');
+      if(isHit)state.turnReveals++;else{state.turn=OTHER[team];state.turnReveals=0}
+    }
+  }
+  render(true);
+  if(state.result)showResult();
+}
+function newGame(){deal();$('qr').innerHTML=qrSvg(captainLink());render(false);fitWords()}
+
+var activators=new Map();
+function openDialog(html,className,onClose){
+  var backdrop=document.createElement('div');
+  backdrop.className='backdrop';
+  backdrop.innerHTML='<div class="dialog '+className+'">'+html+'</div>';
+  stage.appendChild(backdrop);
+  var scope={root:backdrop,focused:null,last:null,close:function(value){
+    if(scope.closed)return;scope.closed=true;
+    scopes.splice(scopes.indexOf(scope),1);
+    backdrop.classList.remove('open');
+    setTimeout(function(){backdrop.parentNode&&backdrop.parentNode.removeChild(backdrop)},300);
+    var main=currentScope();
+    if(main.focused&&focusables(main).indexOf(main.focused)<0){main.focused.classList.remove('focused');main.focused=null}
+    if(!main.focused)setFocus(cards[0].el,main);
+    onClose(value);
+  }};
+  scopes.push(scope);
+  backdrop.offsetWidth;backdrop.classList.add('open');
+  return scope;
+}
+function button(label,classes,action){return '<button class="btv ring '+classes+'" data-f data-act="'+action+'">'+label+'</button>'}
+function bindDialog(scope,handlers,autofocus){
+  var buttons=scope.root.querySelectorAll('[data-act]');
+  for(var i=0;i<buttons.length;i++)(function(btn){activators.set(btn,function(){handlers[btn.getAttribute('data-act')]()})})(buttons[i]);
+  setFocus(scope.root.querySelector('[data-act='+autofocus+']'),scope);
+}
+function confirmDialog(o,onYes){
+  var scope=openDialog('<div class="cf-title">'+o.title+'</div><div class="cf-body">'+o.body+'</div><div class="dlg-row">'+
+    button(o.ok,'accent','ok')+button(o.cancel,'','cancel')+'</div>','confirm',function(isYes){if(isYes)onYes()});
+  bindDialog(scope,{ok:function(){scope.close(true)},cancel:function(){scope.close(false)}},'cancel');
+}
+function showResult(){
+  var r=state.result;
+  var scope=openDialog('<div class="tilted"><i></i><i></i><i></i></div><div class="res-kicker">ИГРА ОКОНЧЕНА</div>'+
+    '<div class="res-title">'+(r.winner==='red'?'ВЫИГРАЛИ КРАСНЫЕ':'ВЫИГРАЛИ СИНИЕ')+'</div>'+
+    '<div class="res-reason">'+(r.reason==='black'?'Соперник вскрыл чёрное слово':'Все свои слова открыты')+'</div>'+
+    '<div class="dlg-row">'+button('НОВАЯ ИГРА','accent '+r.winner,'new')+button('Посмотреть поле','','view')+'</div>',
+    'result '+r.winner+'-team',function(isNew){if(isNew)newGame();else{state.exposed=true;render(true)}});
+  bindDialog(scope,{'new':function(){scope.close(true)},view:function(){scope.close(false)}},'new');
+}
+
+function redeal(){
+  if(!state.result&&state.revealedCount>0)confirmDialog({title:'Начать заново?',body:'Текущая партия прервётся, а капитанам нужно будет отсканировать новый QR-код.',ok:'НОВЫЕ СЛОВА',cancel:'Продолжить игру'},newGame);
+  else newGame();
+}
+function endTurn(){
+  if(state.result||scopes.length)return;
+  var pass=function(){state.turn=OTHER[state.turn];state.turnReveals=0;render(true)};
+  if(state.turnReveals===0)confirmDialog({title:'Завершить ход?',body:'Вы не выбрали ни одного слова. Точно хотите завершить ход?',ok:'ЗАВЕРШИТЬ ХОД',cancel:'Выбрать слово'},pass);
+  else pass();
+}
+function back(){
+  var scope=currentScope();
+  if(scope!==mainScope){scope.close(false);return true}
+  confirmDialog({title:'Выйти из игры?',body:'Текущая партия не сохранится.',ok:'ВЫЙТИ',cancel:'Остаться'},function(){leaving=true;history.go(-2)});
+  return true;
+}
+activators.set($('redeal'),redeal);
+activators.set($('endTurn'),endTurn);
+
+function activate(el){var fn=activators.get(el);if(fn)fn()}
+
+var KEYS={37:'left',38:'up',39:'right',40:'down'};
+var SELECT={13:1,32:1,29443:1};
+var BACK={8:1,27:1,10009:1,461:1,166:1};
+var PLAY={415:1,19:1,10252:1,179:1,250:1};
+document.addEventListener('keydown',function(e){
+  unlockAudio();
+  var code=e.keyCode,key=e.key;
+  if(KEYS[code]){e.preventDefault();move(KEYS[code]);return}
+  if(SELECT[code]||key==='Enter'){e.preventDefault();if(!e.repeat)activate(currentScope().focused);return}
+  if(BACK[code]||key==='Escape'||key==='GoBack'||key==='BrowserBack'){e.preventDefault();if(!e.repeat)back();return}
+  if(PLAY[code]||key==='MediaPlayPause'||key==='MediaPlay'||key==='MediaPause'){e.preventDefault();if(!e.repeat)endTurn();return}
+},true);
+
+function focusableFrom(target){
+  while(target&&target!==document){if(target.hasAttribute&&target.hasAttribute('data-f'))return target;target=target.parentNode}
+  return null;
+}
+document.addEventListener('mousemove',function(e){
+  var el=focusableFrom(e.target);if(el&&currentScope().root.contains(el))setFocus(el);
+});
+document.addEventListener('pointerdown',function(e){unlockAudio();var el=focusableFrom(e.target);if(el&&currentScope().root.contains(el))setFocus(el)});
+document.addEventListener('click',function(e){var el=focusableFrom(e.target);if(el&&currentScope().root.contains(el))activate(el)});
+
+var leaving=false;
+try{
+  history.pushState({game:1},'');
+  window.addEventListener('popstate',function(){
+    if(leaving)return;
+    history.pushState({game:1},'');
+    back();
+  });
+}catch(e){}
+try{if(window.tizen&&tizen.tvinputdevice){['MediaPlayPause','MediaPlay','MediaPause'].forEach(function(k){try{tizen.tvinputdevice.registerKey(k)}catch(e){}})}}catch(e){}
+
+buildGrid();
+deal();
+$('qr').innerHTML=qrSvg(captainLink());
+render(false);
+setFocus(cards[0].el,mainScope);
+fitWords();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitWords);
+})();
+</script>
+</body>
+</html>
