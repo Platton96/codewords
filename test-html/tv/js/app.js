@@ -194,6 +194,7 @@
     return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
   }
   function qrSvg(text) {
+    if (typeof qrcode !== 'function') return '';
     var qr = qrcode(0, 'L');
     qr.addData(text, 'Byte');
     qr.make();
