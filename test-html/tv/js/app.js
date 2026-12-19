@@ -29,7 +29,7 @@
     boardSize: ['fourByFour', 'fiveByFive'],
     gameMode: ['teams', 'couple'],
     cardContent: ['words', 'pictures'],
-    coupleDifficulty: ['easy', 'normal', 'hard'],
+    coupleDifficulty: ['warmUp', 'easy', 'normal', 'hard'],
     turnTimer: ['off', 'threeMinutes', 'fiveMinutes', 'sevenMinutes'],
     isSoundOn: [true, false],
     isReducedMotion: [false, true]
@@ -49,8 +49,8 @@
     fiveByFive: [['g', 'g', 3], ['g', 'n', 5], ['g', 'k', 1], ['n', 'g', 5], ['k', 'g', 1], ['n', 'n', 7], ['n', 'k', 1], ['k', 'n', 1], ['k', 'k', 1]]
   };
   var COUPLE_TURNS = {
-    fourByFour: { easy: 7, normal: 6, hard: 5 },
-    fiveByFive: { easy: 11, normal: 9, hard: 7 }
+    fourByFour: { warmUp: 10, easy: 7, normal: 6, hard: 5 },
+    fiveByFive: { warmUp: 15, easy: 11, normal: 9, hard: 7 }
   };
   var OTHER = { red: 'blue', blue: 'red' };
   var TEAM_CODE = { red: 'r', blue: 'b' };
@@ -178,6 +178,27 @@
     return '<svg viewBox="0 0 ' + count + ' ' + count + '" shape-rendering="crispEdges"><rect width="' + count + '" height="' + count + '" fill="#E8DDC8"/><path fill="#17111B" d="' + path + '"/></svg>';
   }
   function qrBlock(link) { return '<div class="qr"><div class="qr-box">' + qrSvg(link) + '</div></div>'; }
+  function qrButton(link, title) {
+    return '<div class="qr ring lift-btn" data-qr="' + escapeHtml(link) + '" data-qr-title="' + escapeHtml(title) + '"><div class="qr-box">' + qrSvg(link) + '</div></div>';
+  }
+  function bindQrButtons(root) {
+    var nodes = root.querySelectorAll('[data-qr]');
+    for (var i = 0; i < nodes.length; i++) {
+      (function (node) {
+        focusable(node, function () { expandedQrDialog(node.getAttribute('data-qr'), node.getAttribute('data-qr-title')); });
+      })(nodes[i]);
+    }
+  }
+  function expandedQrDialog(link, title) {
+    var scope = openDialog(
+      '<div class="qr-dialog-title">' + escapeHtml(title) + '</div>' + qrBlock(link) + dialogButton(t('commonClose'), 'qr-close', 'close'),
+      'qr-dialog',
+      function () {},
+      'close',
+      { close: function (s) { s.close(); } }
+    );
+    return scope;
+  }
 
   function bezier(x1, y1, x2, y2) {
     function a(p1, p2) { return 1 - 3 * p2 + 3 * p1; }
@@ -406,9 +427,9 @@
     game = {
       mode: 'teams', size: settings.boardSize, side: side, content: settings.cardContent, words: words,
       revealed: {}, revealedCount: 0, turn: 'red', result: null, isResultDismissed: false, turnReveals: 0,
-      timer: settings.turnTimer, secondsLeft: TIMER_MINUTES[settings.turnTimer] * 60
+      timer: settings.turnTimer, secondsLeft: TIMER_MINUTES[settings.turnTimer] * 60, startedAt: Date.now()
     };
-    analytics('game_started', { board_size: game.size });
+    analytics('game_started', { board_size: game.size, card_content: game.content, turn_timer: game.timer });
   }
   function dealCouple() {
     var side = SIDE[settings.boardSize], count = side * side, keys = [];
@@ -419,9 +440,9 @@
     game = {
       mode: 'couple', size: settings.boardSize, side: side, content: settings.cardContent, difficulty: settings.coupleDifficulty,
       words: words, found: {}, misses: { 1: {}, 2: {} }, clueGiver: 1, turnsLeft: COUPLE_TURNS[settings.boardSize][settings.coupleDifficulty],
-      result: null, isResultDismissed: false, turnReveals: 0
+      result: null, isResultDismissed: false, turnReveals: 0, startedAt: Date.now()
     };
-    analytics('couple_game_started', { board_size: game.size, difficulty: game.difficulty });
+    analytics('couple_game_started', { board_size: game.size, difficulty: game.difficulty, card_content: game.content });
   }
   function deal() { if (settings.gameMode === 'couple') dealCouple(); else dealTeams(); }
 
@@ -538,8 +559,13 @@
       moveOverride: function (current, direction) {
         if (direction !== 'right' || !current._cardIndex && current._cardIndex !== 0) return null;
         if (current._cardIndex % view.side !== view.side - 1) return null;
-        var end = $('endTurn');
-        return end && end.offsetParent !== null ? end : null;
+        var aside = $('aside'), origin = plainRect(current), originY = (origin.top + origin.bottom) / 2, best = null, bestGap = 0;
+        focusables(gameScope).forEach(function (node) {
+          if (!aside.contains(node)) return;
+          var rect = plainRect(node), gap = Math.abs((rect.top + rect.bottom) / 2 - originY);
+          if (!best || gap < bestGap) { best = node; bestGap = gap; }
+        });
+        return best;
       },
       onFocusChanged: function () { view.cards.forEach(applyDim); }
     };
@@ -663,7 +689,7 @@
       $('capTitle').textContent = t('boardCaptainsTitle');
       $('capHint').textContent = t('tvCaptainsHint');
       var link = linkOfTeams();
-      if (view.link !== link) { view.link = link; $('capQr').innerHTML = qrBlock(link); }
+      if (view.link !== link) { view.link = link; $('capQr').innerHTML = qrButton(link, t('boardCaptainsTitle')); bindQrButtons($('capQr')); }
       $('turnLabel').textContent = t(game.turn === 'red' ? 'boardTurnRed' : 'boardTurnBlue');
       $('turnLabel').style.color = game.turn === 'red' ? '#D4483F' : '#3F7ED4';
       endTurnButton.classList.toggle('team-red', game.turn === 'red');
@@ -678,8 +704,9 @@
       if (view.link !== links) {
         view.link = links;
         $('keysPanel').innerHTML =
-          [1, 2].map(function (player) { return '<div class="keys-label">' + tx('couplePlayerKey', { number: player }) + '</div>' + qrBlock(linkOfPlayer(player)); }).join('') +
+          [1, 2].map(function (player) { return '<div class="keys-label">' + tx('couplePlayerKey', { number: player }) + '</div>' + qrButton(linkOfPlayer(player), t('couplePlayerKey', { number: player })); }).join('') +
           '<div class="keys-hint">' + tx('tvKeysHint') + '</div>';
+        bindQrButtons($('keysPanel'));
       }
       var isSudden = isSuddenDeath();
       $('turnLabel').textContent = t('coupleClueGiver', { number: game.clueGiver });
@@ -730,8 +757,18 @@
     game.result = result;
     playEffect(effect);
     storage.set('finished_games_count', (storage.get('finished_games_count') || 0) + 1);
-    if (game.mode === 'teams') analytics('game_finished', { winner: result.winner, reason: result.reason, board_size: game.size });
-    else analytics('couple_game_finished', { result: result, board_size: game.size, difficulty: game.difficulty, turns_left: game.turnsLeft });
+    var durationSeconds = Math.floor((Date.now() - game.startedAt) / 1000);
+    if (game.mode === 'teams') {
+      analytics('game_finished', {
+        winner: result.winner, reason: result.reason, board_size: game.size, card_content: game.content,
+        turn_timer: game.timer, revealed_count: game.revealedCount, duration_seconds: durationSeconds
+      });
+    } else {
+      analytics('couple_game_finished', {
+        result: result, board_size: game.size, difficulty: game.difficulty, card_content: game.content,
+        turns_left: game.turnsLeft, found_count: Object.keys(game.found).length, duration_seconds: durationSeconds
+      });
+    }
   }
 
   function tapCard(index) {
@@ -823,13 +860,17 @@
         newWords();
       } else {
         game.isResultDismissed = true;
+        analytics('board_exposed', { mode: game.mode });
         render(true);
       }
     });
   }
 
   function newWords() {
-    if (game.mode === 'teams') analytics('new_words', { board_size: game.size });
+    analytics('new_words', {
+      mode: game.mode, board_size: game.size, is_game_over: String(isGameOver()),
+      revealed_count: game.mode === 'teams' ? game.revealedCount : Object.keys(game.found).length
+    });
     startGame();
   }
   function redeal() {
@@ -849,6 +890,7 @@
     if (game.mode === 'couple' && isSuddenDeath()) return;
     var pass = function () {
       if (isGameOver()) return;
+      analytics('turn_ended', { mode: game.mode, revealed_count: game.turnReveals });
       if (game.mode === 'teams') passTeamsTurn(); else passCoupleTurn();
       render(true);
     };
@@ -872,6 +914,7 @@
       renderTimer();
       return;
     }
+    analytics('turn_timed_out', { turn_timer: game.timer, revealed_count: game.turnReveals });
     playEffect('miss');
     passTeamsTurn();
     render(true);
@@ -913,6 +956,7 @@
 
   function openSettings() {
     if (settingsView) return;
+    analytics('settings_opened', { mode: settings.gameMode });
     var root = el('div', 'screen settings');
     root.innerHTML =
       '<div class="st-side" id="stSide"><div class="st-title" id="stTitle"></div>' +
@@ -972,6 +1016,7 @@
   function selectTab(tab) {
     if (!settingsView || settingsView.tab === tab) return;
     settingsView.tab = tab;
+    analytics('settings_section_opened', { section: tab });
     if (tab === 'rules') settingsView.rulesMode = settings.gameMode;
     renderSettings();
   }
@@ -1010,6 +1055,12 @@
       if (key === 'isReducedMotion') applyMotion();
       if (key === 'language') { document.documentElement.lang = languageCode(); analytics('language_changed', { language: languageCode() }); }
       if (key === 'boardSize') analytics('board_size_changed', { board_size: value });
+      if (key === 'gameMode') analytics('game_mode_changed', { mode: value });
+      if (key === 'cardContent') analytics('card_content_changed', { card_content: value });
+      if (key === 'coupleDifficulty') analytics('couple_difficulty_changed', { difficulty: value });
+      if (key === 'turnTimer') analytics('turn_timer_changed', { turn_timer: value });
+      if (key === 'isSoundOn') analytics('sound_toggled', { is_on: String(value) });
+      if (key === 'isReducedMotion') analytics('reduced_motion_toggled', { is_on: String(value) });
       applySettingsToGame(key);
       if (shouldClose) { closeSettings(); return; }
       if (settingsView) renderSettings();
@@ -1042,7 +1093,7 @@
           section(t('settingsBoardSize'), t(settings.boardSize === 'fourByFour' ? 'tvSizeFourCaption' : 'tvSizeFiveCaption'), size) +
         '</div>';
       if (settings.gameMode === 'couple') {
-        var difficultyKeys = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
+        var difficultyKeys = { warmUp: 'WarmUp', easy: 'Easy', normal: 'Normal', hard: 'Hard' };
         var difficulty = add(segmented('difficulty', OPTIONS.coupleDifficulty, settings.coupleDifficulty, function (o) { return t('settingsCoupleDifficulty' + difficultyKeys[o]); },
           function (o) { changeSetting('coupleDifficulty', o, t('settingsCoupleDifficultyConfirm')); }));
         html += section(t('settingsCoupleDifficulty'), t('tvCoupleDifficulty' + difficultyKeys[settings.coupleDifficulty] + 'Caption'), difficulty);
