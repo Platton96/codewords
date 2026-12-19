@@ -58,15 +58,19 @@ svg{display:block}
 .btv svg+span{margin-left:14px}
 .btv.icon-only{width:88px;padding:0}
 .btv.icon-only svg{width:38px;height:38px}
-.btv.accent{background-color:rgba(227,178,60,.161);border-color:#E3B23C;color:#E3B23C;font-weight:900}
+.btv.accent{border-color:rgba(227,178,60,.6);color:#E3B23C;font-weight:900}
 .btv.team-red{background-color:#D4483F;border-color:#D4483F;color:#F4EEF7}
 .btv.team-blue{background-color:#3F7ED4;border-color:#3F7ED4;color:#F4EEF7}
-.btv.focused{border-color:#E3B23C;color:#F4EEF7}
-.btv.focused:not(.team-red):not(.team-blue){background-color:rgba(227,178,60,.22)}
+.btv.focused{background-color:#F4EEF7;border-color:#F4EEF7;color:#171021}
+.btv.accent.focused{background-color:#E3B23C;border-color:#E3B23C;color:#231B28}
+.btv.team-red.focused{background-color:#E0574E;border-color:#F4EEF7;color:#F4EEF7}
+.btv.team-blue.focused{background-color:#4E8DE0;border-color:#F4EEF7;color:#F4EEF7}
 
 .ring:before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;opacity:0;border-radius:inherit;
   box-shadow:0 0 0 5px #E3B23C,0 0 0 16px rgba(227,178,60,.18),0 28px 65.6px rgba(0,0,0,.6);-webkit-transition:opacity .18s cubic-bezier(.3,.7,.4,1);transition:opacity .18s cubic-bezier(.3,.7,.4,1)}
 .btv.ring:before,.tab.ring:before,.seg.ring:before{left:-2px;top:-2px;right:-2px;bottom:-2px}
+.btv.ring:before{box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.btv.team-red.ring:before,.btv.team-blue.ring:before{box-shadow:0 0 0 3px #F4EEF7,0 18px 40px rgba(0,0,0,.55)}
 .seg.ring:before{left:-3px;top:-3px;right:-3px;bottom:-3px}
 .focused.ring:before{opacity:1}
 .focused.ring{z-index:3}
@@ -75,6 +79,8 @@ svg{display:block}
 .focused.lift-flat{-webkit-transform:scale(1.04);transform:scale(1.04)}
 .reduced .card,.reduced .btv,.reduced .seg,.reduced .tab{-webkit-transition:none;transition:none}
 .reduced .ring:before{box-shadow:0 0 0 5px #E3B23C;-webkit-transition:none;transition:none}
+.reduced .btv.ring:before{box-shadow:none}
+.reduced .btv.team-red.ring:before,.reduced .btv.team-blue.ring:before{box-shadow:0 0 0 3px #F4EEF7}
 .reduced .focused.lift-btn,.reduced .focused.lift-card,.reduced .focused.lift-flat{-webkit-transform:none;transform:none}
 
 .scoreboard{position:relative;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
