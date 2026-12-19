@@ -40,10 +40,10 @@ svg{display:block}
 .garland-top{top:0}
 .layout,.splash-content{z-index:1}
 .debug-errors{position:fixed;z-index:100;left:0;right:0;bottom:0;max-height:40%;overflow:auto;padding:12px;background:rgba(120,0,0,.9);color:#fff;font:16px/1.4 monospace}
-.layout{position:absolute;left:0;top:0;right:0;bottom:0;padding:54px 96px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-webkit-flex-direction:column;flex-direction:column}
-.header{height:108px;-webkit-box-flex:0;-webkit-flex:none;flex:none;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-bottom:60px}
+.layout{position:absolute;left:0;top:0;right:0;bottom:0}
+.header{position:absolute;left:96px;right:96px;top:54px;height:108px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
 .status{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 32px}
-.main{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-height:0;display:-webkit-box;display:-webkit-flex;display:flex}
+.main{position:absolute;left:96px;right:96px;top:222px;bottom:54px}
 
 .btv{position:relative;height:88px;padding:0 40px;border-radius:999px;border:2px solid rgba(255,255,255,.161);background-color:rgba(255,255,255,0);
   color:rgba(255,255,255,.722);font-family:'Golos Text',sans-serif;font-weight:600;font-size:28px;line-height:1.2;white-space:nowrap;
@@ -117,7 +117,7 @@ svg{display:block}
 .cs-chip.turns.sudden .cs-label{color:#F2B8B3}
 .reduced .cs-chip,.reduced .cs-label{-webkit-transition:none;transition:none}
 
-.grid{position:relative;-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;margin-right:48px}
+.grid{position:absolute;left:0;top:0;right:448px;bottom:0}
 .card{position:absolute;border-radius:20px;min-width:0;min-height:0;cursor:pointer;-webkit-transition:-webkit-transform .18s cubic-bezier(.3,.7,.4,1);transition:-webkit-transform .18s cubic-bezier(.3,.7,.4,1);transition:transform .18s cubic-bezier(.3,.7,.4,1);transition:transform .18s cubic-bezier(.3,.7,.4,1), -webkit-transform .18s cubic-bezier(.3,.7,.4,1)}
 .s5 .card{border-radius:16px}
 .flip{width:100%;height:100%;border-radius:inherit}
@@ -153,7 +153,7 @@ svg{display:block}
 .card.focused .face,.card.focused:hover .face:not(.up){border-color:#FFFFFF}
 .reduced .face,.reduced .plate,.reduced .word{-webkit-transition:none;transition:none}
 
-.aside{width:400px;-webkit-box-flex:0;-webkit-flex:none;flex:none;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-webkit-flex-direction:column;flex-direction:column}
+.aside{position:absolute;right:0;top:0;bottom:0;width:400px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-webkit-flex-direction:column;flex-direction:column}
 .panel{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-height:0;margin-bottom:24px;border-radius:26px;background:rgba(255,255,255,.051);border:1px solid rgba(255,255,255,.102);
   display:-webkit-box;
   display:-webkit-flex;

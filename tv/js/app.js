@@ -790,6 +790,11 @@
   function fitPanel() {
     var panel = view && view.root.querySelector('.panel');
     if (!panel) return;
+    var aside = panel.parentNode, used = 0;
+    for (var child = aside.firstChild; child; child = child.nextSibling) {
+      if (child !== panel && child.offsetParent !== null) used += child.offsetHeight;
+    }
+    panel.style.height = Math.max(0, aside.clientHeight - used - 24) + 'px';
     var codes = panel.querySelectorAll('.qr');
     for (var i = 0; i < codes.length; i++) codes[i].style.zoom = '';
     if (!codes.length) return;
