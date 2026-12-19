@@ -763,7 +763,7 @@
       $('turnPanel').classList.toggle('hidden', over);
       note.classList.toggle('hidden', !over);
       $('noteTitle').textContent = t('boardGameOver');
-      $('noteBody').textContent = t('tvGameOverHint');
+      $('noteBody').textContent = t(contentKey('tvGameOverHint'));
       renderTimer();
     } else {
       var links = linkOfPlayer(1) + ' ' + linkOfPlayer(2);
@@ -781,7 +781,7 @@
       note.classList.toggle('danger', !over && isSudden);
       $('noteTitle').classList.toggle('hidden', !over);
       $('noteTitle').textContent = t('boardGameOver');
-      $('noteBody').textContent = over ? t('tvGameOverHint') : t('coupleSuddenDeathHint');
+      $('noteBody').textContent = over ? t(contentKey('tvGameOverHint')) : t('coupleSuddenDeathHint');
     }
     fitPanel();
     var top = gameScope.focused;
@@ -801,8 +801,9 @@
       for (var j = 0; j < codes.length; j++) codes[j].style.zoom = String(zoom);
     }
   }
+  function contentKey(key) { return game.content === 'pictures' ? key + 'Pictures' : key; }
   function render(isFlipAllowed) {
-    $('redealLabel').textContent = t('boardRedeal');
+    $('redealLabel').textContent = t(contentKey('boardRedeal'));
     if (game.mode === 'teams') renderTeamsStatus(); else renderCoupleStatus();
     renderAside();
     renderCards(isFlipAllowed);
@@ -941,7 +942,7 @@
   }
   function redeal() {
     if (isRedealConfirmNeeded()) {
-      confirmDialog({ title: t('boardRedealConfirmTitle'), body: t('boardRedealConfirmBody'), confirm: t('boardRedealConfirm'), cancel: t('boardRedealCancel') }, newWords);
+      confirmDialog({ title: t('boardRedealConfirmTitle'), body: t('boardRedealConfirmBody'), confirm: t(contentKey('boardRedealConfirm')), cancel: t('boardRedealCancel') }, newWords);
     } else {
       newWords();
     }
@@ -1115,7 +1116,7 @@
   function section(label, caption, control) {
     return '<div class="sec"><div class="sec-label">' + escapeHtml(label) + '</div>' + control.html + '<div class="sec-caption">' + escapeHtml(caption) + '</div></div>';
   }
-  function changeSetting(key, value, confirmLabel, shouldClose) {
+  function changeSetting(key, value, confirmLabel) {
     if (settings[key] === value) return;
     var apply = function () {
       saveSetting(key, value);
@@ -1131,7 +1132,6 @@
       if (key === 'isHolidayModeOn') analytics('holiday_mode_toggled', { is_on: String(value) });
       if (key === 'isReducedMotion') syncSnow();
       applySettingsToGame(key);
-      if (shouldClose) { closeSettings(); return; }
       if (settingsView) renderSettings();
     };
     if (confirmLabel && isRedealConfirmNeeded()) {
@@ -1150,7 +1150,7 @@
     if (tab !== 'rules') html += '<div class="st-panel-title">' + tx(TAB_LABELS[tab]) + '</div>';
     if (tab === 'game') {
       var mode = add(segmented('mode', OPTIONS.gameMode, settings.gameMode, function (o) { return t(o === 'teams' ? 'settingsGameModeTeams' : 'settingsGameModeCouple'); },
-        function (o) { changeSetting('gameMode', o, t('boardModeChangeConfirm'), true); }));
+        function (o) { changeSetting('gameMode', o, t('boardModeChangeConfirm')); }));
       var content = add(segmented('content', OPTIONS.cardContent, settings.cardContent, function (o) { return t(o === 'words' ? 'settingsCardContentWords' : 'settingsCardContentPictures'); },
         function (o) { changeSetting('cardContent', o, t('boardModeChangeConfirm')); }));
       var size = add(segmented('size', OPTIONS.boardSize, settings.boardSize, function (o) { return t(o === 'fourByFour' ? 'settingsBoardSizeFour' : 'settingsBoardSizeFive'); },
