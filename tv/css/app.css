@@ -237,7 +237,7 @@ svg{display:block}
 .seg{position:relative;-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;height:80px;border-radius:16px;border:3px solid rgba(255,255,255,0);display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;text-align:center;cursor:pointer;
   font-weight:700;font-size:26px;color:rgba(244,238,247,.62);-webkit-transition:background-color .16s,border-color .16s,color .16s,-webkit-transform .18s cubic-bezier(.3,.7,.4,1);transition:background-color .16s,border-color .16s,color .16s,-webkit-transform .18s cubic-bezier(.3,.7,.4,1);transition:background-color .16s,border-color .16s,color .16s,transform .18s cubic-bezier(.3,.7,.4,1);transition:background-color .16s,border-color .16s,color .16s,transform .18s cubic-bezier(.3,.7,.4,1),-webkit-transform .18s cubic-bezier(.3,.7,.4,1)}
 .seg+.seg{margin-left:6px}
-.seg.selected{background-color:rgba(255,255,255,.161);color:#F4EEF7;box-shadow:inset 0 -4px 0 #E3B23C}
+.seg.selected{background-color:rgba(255,255,255,.161);color:#F4EEF7}
 .seg.focused{background-color:#F4EEF7;border-color:#F4EEF7;color:#171021}
 .segs.numeric .seg{font-family:'Unbounded',sans-serif}
 .segs.small .seg{font-size:22px}
