@@ -16,8 +16,7 @@
   var requestFrame = window.requestAnimationFrame || window.webkitRequestAnimationFrame || function (callback) { return setTimeout(function () { callback(Date.now()); }, 33); };
 
   var ICONS = {
-    chevronLeft: '<svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>',
-    chevronRight: '<svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>',
     refresh: '<svg viewBox="0 0 24 24"><path d="M17.65 6.35c-1.63-1.63-3.94-2.57-6.48-2.31-3.67.37-6.69 3.35-7.1 7.02C3.52 15.91 7.27 20 12 20c3.19 0 5.93-1.87 7.21-4.56.32-.67-.16-1.44-.9-1.44-.37 0-.72.2-.88.53-1.13 2.43-3.84 3.97-6.8 3.31-2.22-.49-4.01-2.3-4.48-4.52C5.31 9.44 8.26 6 12 6c1.66 0 3.14.69 4.22 1.78l-1.51 1.51c-.63.63-.19 1.71.7 1.71H19c.55 0 1-.45 1-1V6.41c0-.89-1.08-1.34-1.71-.71l-.64.65z"/></svg>',
     settings: '<svg viewBox="0 0 24 24"><path d="M19.43 12.98c.04-.32.07-.64.07-.98 0-.34-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.09-.16-.26-.25-.44-.25-.06 0-.12.01-.17.03l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.06-.02-.12-.03-.18-.03-.17 0-.34.09-.43.25l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98 0 .33.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.09.16.26.25.44.25.06 0 .12-.01.17-.03l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.06.02.12.03.18.03.17 0 .34-.09.43-.25l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zm-1.98-1.71c.04.31.05.52.05.73 0 .21-.02.43-.05.73l-.14 1.13.89.7 1.08.84-.7 1.21-1.27-.51-1.04-.42-.9.68c-.43.32-.84.56-1.25.73l-1.06.43-.16 1.13-.2 1.35h-1.4l-.19-1.35-.16-1.13-1.06-.43c-.43-.18-.83-.41-1.23-.71l-.91-.7-1.06.43-1.27.51-.7-1.21 1.08-.84.89-.7-.14-1.13c-.03-.31-.05-.54-.05-.74s.02-.43.05-.73l.14-1.13-.89-.7-1.08-.84.7-1.21 1.27.51 1.04.42.9-.68c.43-.32.84-.56 1.25-.73l1.06-.43.16-1.13.2-1.35h1.39l.19 1.35.16 1.13 1.06.43c.43.18.83.41 1.23.71l.91.7 1.06-.43 1.27-.51.7 1.21-1.07.85-.89.7.14 1.13zM12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>',
     back: '<svg viewBox="0 0 24 24"><path d="M19 11H7.83l4.88-4.88c.39-.39.39-1.03 0-1.42-.39-.39-1.02-.39-1.41 0l-6.59 6.59c-.39.39-.39 1.02 0 1.41l6.59 6.59c.39.39 1.02.39 1.41 0 .39-.39.39-1.02 0-1.41L7.83 13H19c.55 0 1-.45 1-1s-.45-1-1-1z"/></svg>',
@@ -355,7 +354,6 @@
   function move(direction) {
     var scope = currentScope();
     if (!scope) return;
-    if (scope.focused && scope.focused._onArrow && scope.focused._onArrow(direction)) return;
     var current = scope.focused, items = focusables(scope);
     if (!current || items.indexOf(current) < 0) { setFocus(items[0], scope); return; }
     var last = scope.last;
@@ -1100,28 +1098,22 @@
     renderSettingsPanel();
   }
 
-  function stepper(id, label, caption, options, selected, labelOf, onSelect) {
-    var index = Math.max(0, options.indexOf(selected));
+  function segmented(id, options, selected, labelOf, onSelect, extraClass) {
     return {
-      html: '<div class="srow ring lift-flat" data-seg="' + id + '"><span class="srow-label">' + escapeHtml(label) + '</span>' +
-        '<span class="srow-value"><i class="chev' + (index > 0 ? '' : ' off') + '">' + ICONS.chevronLeft + '</i><span>' + escapeHtml(labelOf(options[index])) + '</span>' +
-        '<i class="chev' + (index < options.length - 1 ? '' : ' off') + '">' + ICONS.chevronRight + '</i></span></div>',
+      html: '<div class="segs ' + (extraClass || '') + '">' + options.map(function (option, index) {
+        return '<div class="seg ring lift-flat' + (option === selected ? ' selected' : '') + '" data-seg="' + id + ':' + index + '">' +
+          (option === selected ? ICONS.check : '') + '<span>' + escapeHtml(labelOf(option)) + '</span></div>';
+      }).join('') + '</div>',
       bind: function (root) {
-        var node = root.querySelector('[data-seg="' + id + '"]');
-        if (!node) return;
-        var step = function (delta) {
-          var next = index + delta;
-          if (next < 0 || next >= options.length) return;
-          onSelect(options[next]);
-        };
-        focusable(node, function () { step(index < options.length - 1 ? 1 : -index); }, function () { $('stCaption').textContent = caption; });
-        node._onArrow = function (direction) {
-          if (direction === 'right') { step(1); return true; }
-          if (direction === 'left' && index > 0) { step(-1); return true; }
-          return false;
-        };
+        options.forEach(function (option, index) {
+          var node = root.querySelector('[data-seg="' + id + ':' + index + '"]');
+          if (node) focusable(node, function () { onSelect(option); });
+        });
       }
     };
+  }
+  function section(label, caption, control) {
+    return '<div class="sec"><div class="sec-label">' + escapeHtml(label) + '</div>' + control.html + '<div class="sec-caption">' + escapeHtml(caption) + '</div></div>';
   }
   function changeSetting(key, value, confirmLabel, shouldClose) {
     if (settings[key] === value) return;
@@ -1157,44 +1149,49 @@
     var tab = sv.tab;
     if (tab !== 'rules') html += '<div class="st-panel-title">' + tx(TAB_LABELS[tab]) + '</div>';
     if (tab === 'game') {
-      html += '<div class="st-body">' + add(stepper('mode', t('settingsGameMode'), t(settings.gameMode === 'teams' ? 'tvModeTeamsCaption' : 'tvModeCoupleCaption'),
-        OPTIONS.gameMode, settings.gameMode, function (o) { return t(o === 'teams' ? 'settingsGameModeTeams' : 'settingsGameModeCouple'); },
-        function (o) { changeSetting('gameMode', o, t('boardModeChangeConfirm'), true); })).html;
-      html += add(stepper('content', t('settingsCardContent'), t(settings.cardContent === 'words' ? 'tvCardContentWordsCaption' : 'tvCardContentPicturesCaption'),
-        OPTIONS.cardContent, settings.cardContent, function (o) { return t(o === 'words' ? 'settingsCardContentWords' : 'settingsCardContentPictures'); },
-        function (o) { changeSetting('cardContent', o, t('boardModeChangeConfirm')); })).html;
-      html += add(stepper('size', t('settingsBoardSize'), t(settings.boardSize === 'fourByFour' ? 'tvSizeFourCaption' : 'tvSizeFiveCaption'),
-        OPTIONS.boardSize, settings.boardSize, function (o) { return t(o === 'fourByFour' ? 'settingsBoardSizeFour' : 'settingsBoardSizeFive'); },
-        function (o) { changeSetting('boardSize', o, t('boardResizeConfirm')); })).html;
+      var mode = add(segmented('mode', OPTIONS.gameMode, settings.gameMode, function (o) { return t(o === 'teams' ? 'settingsGameModeTeams' : 'settingsGameModeCouple'); },
+        function (o) { changeSetting('gameMode', o, t('boardModeChangeConfirm'), true); }));
+      var content = add(segmented('content', OPTIONS.cardContent, settings.cardContent, function (o) { return t(o === 'words' ? 'settingsCardContentWords' : 'settingsCardContentPictures'); },
+        function (o) { changeSetting('cardContent', o, t('boardModeChangeConfirm')); }));
+      var size = add(segmented('size', OPTIONS.boardSize, settings.boardSize, function (o) { return t(o === 'fourByFour' ? 'settingsBoardSizeFour' : 'settingsBoardSizeFive'); },
+        function (o) { changeSetting('boardSize', o, t('boardResizeConfirm')); }, 'numeric'));
+      html += '<div class="st-body">' +
+        section(t('settingsGameMode'), t(settings.gameMode === 'teams' ? 'tvModeTeamsCaption' : 'tvModeCoupleCaption'), mode) +
+        '<div class="sec-row">' +
+          section(t('settingsCardContent'), t(settings.cardContent === 'words' ? 'tvCardContentWordsCaption' : 'tvCardContentPicturesCaption'), content) +
+          section(t('settingsBoardSize'), t(settings.boardSize === 'fourByFour' ? 'tvSizeFourCaption' : 'tvSizeFiveCaption'), size) +
+        '</div>';
       if (settings.gameMode === 'couple') {
         var difficultyKeys = { warmUp: 'WarmUp', easy: 'Easy', normal: 'Normal', hard: 'Hard' };
-        html += add(stepper('difficulty', t('settingsCoupleDifficulty'), t('tvCoupleDifficulty' + difficultyKeys[settings.coupleDifficulty] + 'Caption'),
-          OPTIONS.coupleDifficulty, settings.coupleDifficulty, function (o) { return t('settingsCoupleDifficulty' + difficultyKeys[o]); },
-          function (o) { changeSetting('coupleDifficulty', o, t('settingsCoupleDifficultyConfirm')); })).html;
+        var difficulty = add(segmented('difficulty', OPTIONS.coupleDifficulty, settings.coupleDifficulty, function (o) { return t('settingsCoupleDifficulty' + difficultyKeys[o]); },
+          function (o) { changeSetting('coupleDifficulty', o, t('settingsCoupleDifficultyConfirm')); }));
+        html += section(t('settingsCoupleDifficulty'), t('tvCoupleDifficulty' + difficultyKeys[settings.coupleDifficulty] + 'Caption'), difficulty);
       } else {
-        html += add(stepper('timer', t('settingsTurnTimer'), t('tvTurnTimerCaption'),
-          OPTIONS.turnTimer, settings.turnTimer, function (o) { return o === 'off' ? t('settingsTurnTimerOff') : t('settingsTurnTimerMinutes', { minutes: TIMER_MINUTES[o] }); },
-          function (o) { changeSetting('turnTimer', o); })).html;
+        var timer = add(segmented('timer', OPTIONS.turnTimer, settings.turnTimer, function (o) { return o === 'off' ? t('settingsTurnTimerOff') : t('settingsTurnTimerMinutes', { minutes: TIMER_MINUTES[o] }); },
+          function (o) { changeSetting('turnTimer', o); }, 'small'));
+        html += section(t('settingsTurnTimer'), t('tvTurnTimerCaption'), timer);
       }
-      html += '<div class="st-caption" id="stCaption"></div><div class="st-note">' + tx('tvRedealNote') + '</div></div>';
+      html += '<div class="st-note">' + tx('tvRedealNote') + '</div></div>';
     } else if (tab === 'sound') {
-      html += '<div class="st-body">' + add(stepper('language', t('settingsLanguage'), t('tvLanguageCaption'),
-        OPTIONS.language, settings.language, function (o) { return t(o === 'russian' ? 'settingsLanguageRussian' : 'settingsLanguageEnglish'); },
-        function (o) { changeSetting('language', o); })).html;
-      html += add(stepper('sound', t('tvSettingsSound'), t('tvSoundCaption'),
-        OPTIONS.isSoundOn, settings.isSoundOn, function (o) { return t(o ? 'settingsSoundOn' : 'settingsSoundOff'); },
-        function (o) { changeSetting('isSoundOn', o); })).html;
-      html += add(stepper('holiday', t('settingsHoliday'), t('settingsHolidayCaption'),
-        OPTIONS.isHolidayModeOn, settings.isHolidayModeOn, function (o) { return t(o ? 'settingsHolidayOn' : 'settingsHolidayOff'); },
-        function (o) { changeSetting('isHolidayModeOn', o); })).html;
-      html += add(stepper('motion', t('tvSettingsMotion'), t('tvMotionCaption'),
-        OPTIONS.isReducedMotion, settings.isReducedMotion, function (o) { return t(o ? 'tvMotionReduced' : 'tvMotionFull'); },
-        function (o) { changeSetting('isReducedMotion', o); })).html;
-      html += '<div class="st-caption" id="stCaption"></div></div>';
+      var language = add(segmented('language', OPTIONS.language, settings.language, function (o) { return t(o === 'russian' ? 'settingsLanguageRussian' : 'settingsLanguageEnglish'); },
+        function (o) { changeSetting('language', o); }));
+      var sound = add(segmented('sound', OPTIONS.isSoundOn, settings.isSoundOn, function (o) { return t(o ? 'settingsSoundOn' : 'settingsSoundOff'); },
+        function (o) { changeSetting('isSoundOn', o); }));
+      var holiday = add(segmented('holiday', OPTIONS.isHolidayModeOn, settings.isHolidayModeOn, function (o) { return t(o ? 'settingsHolidayOn' : 'settingsHolidayOff'); },
+        function (o) { changeSetting('isHolidayModeOn', o); }));
+      var motion = add(segmented('motion', OPTIONS.isReducedMotion, settings.isReducedMotion, function (o) { return t(o ? 'tvMotionReduced' : 'tvMotionFull'); },
+        function (o) { changeSetting('isReducedMotion', o); }));
+      html += '<div class="st-body">' +
+        section(t('settingsLanguage'), t('tvLanguageCaption'), language) +
+        '<div class="sec-row">' +
+          section(t('tvSettingsSound'), t('tvSoundCaption'), sound) +
+          section(t('settingsHoliday'), t('settingsHolidayCaption'), holiday) +
+        '</div>' +
+        section(t('tvSettingsMotion'), t('tvMotionCaption'), motion) + '</div>';
     } else if (tab === 'rules') {
-      var rulesMode = add(stepper('rules', t('settingsGameMode'), '', OPTIONS.gameMode, sv.rulesMode, function (o) { return t(o === 'teams' ? 'settingsGameModeTeams' : 'settingsGameModeCouple'); },
+      var rulesMode = add(segmented('rules', OPTIONS.gameMode, sv.rulesMode, function (o) { return t(o === 'teams' ? 'settingsGameModeTeams' : 'settingsGameModeCouple'); },
         function (o) { sv.rulesMode = o; renderSettingsPanel(); }));
-      html += '<div class="rules-head"><div class="st-panel-title">' + tx('settingsRules') + '</div>' + rulesMode.html + '</div><i id="stCaption" class="hidden"></i>' + rulesHtml(sv.rulesMode);
+      html += '<div class="rules-head"><div class="st-panel-title">' + tx('settingsRules') + '</div>' + rulesMode.html + '</div>' + rulesHtml(sv.rulesMode);
     } else {
       var isFeedback = tab === 'feedback';
       html += '<div class="qr-tab">' + qrBlock(isFeedback ? FEEDBACK_LINK : PRIVACY_URL + '#' + languageCode()) +
